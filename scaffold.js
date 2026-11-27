@@ -19,7 +19,7 @@ function supportQuestion(){
 }
 function chunkSentence(zh,chunks){
  let rest=zh,out='';
- chunks.forEach(([cn],i)=>{const at=rest.indexOf(cn);if(at<0)return;out+=esc(rest.slice(0,at))+`<button class="zh-chunk" id="zhChunk${i}" onclick="lookupAttemptChunk(${i})" aria-expanded="false" aria-controls="chunkTranslation">${esc(cn)}</button>`;rest=rest.slice(at+cn.length)});
+ chunks.forEach(([cn],i)=>{const at=rest.indexOf(cn);if(at<0)return;const before=rest.slice(0,at);rest=rest.slice(at+cn.length);const punctuation=rest.match(/^[，。？！、：]/)?.[0]||'';rest=rest.slice(punctuation.length);out+=esc(before)+`<button class="zh-chunk" id="zhChunk${i}" onclick="lookupAttemptChunk(${i})" aria-expanded="false" aria-controls="chunkTranslation">${esc(cn+punctuation)}</button>`});
  return out+esc(rest);
 }
 function renderSupportedQuestion(){
