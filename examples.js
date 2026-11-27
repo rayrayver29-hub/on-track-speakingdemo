@@ -1,10 +1,6 @@
 // Deliberately authored demo answers; scores apply only to these recognized examples.
 const demoAnswers={
- track:[
- {text:'Is we on track with the product development?',g:80,m:100,red:['Is'],yellow:[],grammar:'主语 we 对应 are；问句应以 Are we 开头。',semantic:'已询问产品开发是否按计划推进。'},
- {text:'Are we ahead of schedule with the product development?',g:100,m:50,red:[],yellow:['ahead of schedule'],grammar:'Are we 的问句结构和主谓搭配正确。',semantic:'ahead of schedule 表示进度超前；题目问的是是否按计划推进，不是是否超前。'},
- {text:'Is we ahead of schedule with the product development?',g:80,m:50,red:['Is'],yellow:['ahead of schedule'],grammar:'we 对应 are，问句应以 Are we 开头。',semantic:'ahead of schedule 把按计划推进改成了进度超前，需要用 on track with。'}
- ],
+ track:[{"text": "Overall, we is on track with the product development.", "g": 80, "m": 100, "red": ["is"], "yellow": [], "grammar": "we 后用 are，可缩写为 we’re。", "semantic": "表达了产品开发总体按计划推进。"}, {"text": "Overall, we're ahead of schedule with the product development.", "g": 100, "m": 60, "red": [], "yellow": ["ahead of schedule"], "grammar": "主谓搭配与句子结构正确。", "semantic": "ahead of schedule 表示超前；按计划推进用 on track with。"}, {"text": "Overall, we is ahead of schedule with the product development.", "g": 80, "m": 60, "red": ["is"], "yellow": ["ahead of schedule"], "grammar": "we 后用 are，不能用 is。", "semantic": "ahead of schedule 表示超前，与按计划推进不同。"}],
  same_page:[
   {text:"It sounds like we is not quite on the same page.",g:80,m:100,red:['is'],yellow:[],grammar:'we 后需要 are，不能用 is；可缩写为 we’re。',semantic:'保留了 not quite，表达了双方还没有完全达成共识。'},
   {text:"It sounds like we're completely on the same page.",g:100,m:40,red:[],yellow:['completely on the same page'],grammar:'主谓一致和句子结构正确。',semantic:'completely on the same page 表示完全达成共识，与题目中“还没有完全达成共识”相反。'},
