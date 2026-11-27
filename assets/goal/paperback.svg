@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="348.456" height="302.456" viewBox="0 0 348.456 302.456" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#230;&#183;&#177;&#232;&#137;&#178;&#231;&#186;&#184;&#231;&#137;&#135;" filter="url(#filter0_d_0_37)">
+<path id="Rectangle 3472276" d="M5.72805 28.7734C5.72805 15.5185 16.4788 4.77337 29.7337 4.77337C128.986 4.77337 219.47 4.77337 318.722 4.77337C331.977 4.77337 342.728 15.5185 342.728 28.7734V271.773C342.728 285.028 331.983 295.773 318.728 295.773H29.7281C16.4732 295.773 5.72805 285.028 5.72805 271.773L5.72805 28.7734Z" fill="#91DAF0"/>
+</g>
+<defs>
+<filter id="filter0_d_0_37" x="0" y="0" width="348.456" height="302.456" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.954674"/>
+<feGaussianBlur stdDeviation="2.86402"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.247932 0 0 0 0 0.275391 0 0 0 0 0.659823 0 0 0 0.3 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_37"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_37" result="shape"/>
+</filter>
+</defs>
+</svg>
