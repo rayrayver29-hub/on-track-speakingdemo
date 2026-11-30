@@ -12,6 +12,9 @@ const sentences=[
  {"id": "push_deadline", "lesson": 2, "zh": "我们商定把截止日期推迟到下周五。", "en": "We agreed to push the deadline to next Friday.", "core": "push the deadline", "focus": "把截止日期推迟", "meaning": "推迟截止日期。", "usage": "push the deadline to 后接新的截止时间，例如 to next Friday；也可以只用 push the deadline，表示需要推迟截止日期。", "chunks": ["We agreed to", "push the deadline", "to next Friday"], "words": ["我们商定……", "", "到下周五"], "context": "会议快结束了，开发请你确认新的截止日期。", "transfer": [["我们能把截止日期推迟到周一吗？", "Can we push the deadline to Monday?"], ["如果需求有变化，我们就需要推迟截止日期。", "We'll need to push the deadline if the requirements change."]], "extra": [["我们来把截止日期推迟到周三。", "Let's push the deadline to Wednesday."], ["我们能把截止日期推迟两天吗？", "Can we push the deadline back two days?"]]},
  {"id": "circle_back", "lesson": 2, "zh": "我们周四再回头讨论这件事，看看进展如何。", "en": "Let's circle back on Thursday to see where we are.", "core": "circle back", "focus": "再回头讨论", "meaning": "之后再回到之前讨论过的事项，继续讨论或跟进；不是泛指再见一次面。", "usage": "circle back 指之后再回到之前的事项。with 后接要再次沟通的人，to 后接要回头讨论的事项；也可直接接时间，如 on Thursday。", "chunks": ["Let's", "circle back", "on Thursday", "to see where we are"], "words": ["我们来……", "", "在周四", "看看进展如何"], "context": "时间定好后，同事问什么时候再跟进这份计划。", "transfer": [["我会在明天和客户回头再聊。", "I will circle back with the client tomorrow."], ["我们会后再回头讨论预算。", "Let's circle back to the budget after the meeting."]], "extra": [["我们周一再回头讨论这件事。", "Let's circle back on Monday."], ["我们能稍后再回头讨论这件事吗？", "Can we circle back to this later?"]]}
 ];
+const expressionNotes=[{"meaning": "某项工作按计划推进。", "usage": "be on track with + 工作事项。", "collocations": ["be on track with the website update / the weekly report"], "pitfall": "with 后接事项，不直接接动词。"}, {"meaning": "对同一件事理解一致，达成共识。", "usage": "be on the same page；not quite 表示还未完全一致。", "collocations": ["on the same page about + 具体事项"], "pitfall": "page 前要有 the。"}, {"meaning": "深入分析用户遇到的问题。", "usage": "drill into + 问题；into 后接名词。", "collocations": ["the pain points from + 来源（如 the last user test）"]}, {"meaning": "就某件事对齐理解或安排。", "usage": "align on + 事项，也可接 what / who 引导的内容。", "collocations": ["align on the timeline", "align on who will handle …"], "pitfall": "对齐事项用 on。"}, {"meaning": "推迟截止日期。", "usage": "push the deadline to + 新日期。", "collocations": ["push the deadline back + 时长（如 two days）"], "pitfall": "to Monday 指推迟到周一；back two days 指推迟两天。"}, {"meaning": "之后再回到之前的事项，继续讨论或跟进。", "usage": "circle back 后可直接加时间，如 on Thursday。", "collocations": ["circle back with + 人：再与某人沟通", "circle back to + 事项：回头讨论某事"], "pitfall": "with 接人，to 接事项。"}];
+sentences.forEach((s,i)=>Object.assign(s,expressionNotes[i]));
+function coreExplanation(s){return `<div class="core-meaning"><b>${esc(s.core)}</b><p><span class="explanation-label">意思</span>${esc(s.meaning)}</p><p><span class="explanation-label">用法</span>${esc(s.usage)}</p>${s.collocations?.length?`<div class="collocation-lines"><span class="explanation-label">常见搭配</span>${s.collocations.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}${s.pitfall?`<p><span class="explanation-label">易错点</span>${esc(s.pitfall)}</p>`:''}</div>`}
 const STORE='expression-lab-course-v1';
 let progress;try{progress=JSON.parse(localStorage.getItem(STORE))}catch{};progress=progress&&progress.version===1?progress:{version:1,entries:{},lessons:[],resume:null,chat:null};
 // Retain old records separately; never resume old questions against the revised corpus.
@@ -49,7 +52,7 @@ const missionContext=lessonGoals.map(lesson=>lesson.context);
 const goalRecordings=['assets/audio/unit1-lesson1-intro.mp3','assets/audio/unit1-lesson2-intro.mp3','assets/audio/unit1-lesson3-intro.mp3','assets/audio/unit1-lesson4-intro.mp3'];
 let currentGoalText='',goalLesson=0,goalAudio=null,resumeFromGoal=false;
 function stopGoalAudio(){if('speechSynthesis' in window)speechSynthesis.cancel();if(goalAudio){const audio=goalAudio;goalAudio=null;audio.onended=null;audio.onerror=null;audio.pause();audio.currentTime=0}const button=$('.goal-speaker');if(button){button.classList.remove('playing');button.setAttribute('aria-pressed','false')}const note=$('#goalAudioStatus');if(note)note.textContent=''}
-const practiceBackgrounds=['周一的早会上，在确认产品开发进度时，你发现了一点小问题……','你把方案初稿发给同事，准备听听对方的反馈……','客户即将首次来访，你正在和同事确认接待安排……'];
+const practiceBackgrounds=['周一早会上，你向老板汇报开发进度。用户反馈带来了新的需求，团队需要重新对齐优先级和交付安排……','你把方案初稿发给同事，准备听听对方的反馈……','客户即将首次来访，你正在和同事确认接待安排……'];
 function lessonIntro(u,l,resuming=false){
  resumeFromGoal=resuming;checkpoint();const unit=units[u];
  if(u!==0){shell(l===3?'实战口语':unit.name,`${l===3?`<p class="practice-intro-copy">${practiceBackgrounds[u]}</p>`:`<h2 class="intro-title">${unit.lessons[l]}</h2>`}<div class="box">本单元已排好课程，语料暂未开放。</div>`,`<div class="actions"><button class="primary" onclick="home()">继续</button></div>`);return}
@@ -63,7 +66,7 @@ function lessonIntro(u,l,resuming=false){
 function continueGoal(l){stopGoalAudio();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('goal-view');l===3?startChat():resumeFromGoal?(resumeFromGoal=false,startSentence()):startLesson(l)}
 function readGoal(button){
  if(!button)return;
- if(goalLesson<3)return readLearningGoal(button);
+ if(goalLesson<=3)return readLearningGoal(button);
  const note=$('#goalAudioStatus');
  if(goalAudio&&!goalAudio.paused){goalAudio.pause();button.classList.remove('playing');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','继续播放情景引入');return}
  if('speechSynthesis' in window)speechSynthesis.cancel();
@@ -73,10 +76,10 @@ function readGoal(button){
  audio.onended=()=>{if(goalAudio===audio){stopGoalAudio();button.setAttribute('aria-label','重新播放情景引入')}};audio.onerror=fail;
  audio.play().catch(fail);
 }
-function snapshot(){return {flowVersion:15,reviewMode,readyVersion:2,activeSentence,activeLesson,learningMode,phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory,html:$('#app').innerHTML,steps:$('#steps').innerHTML,answer:$('#answer')?.value}}
+function snapshot(){return {flowVersion:16,reviewMode,readyVersion:2,activeSentence,activeLesson,learningMode,phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory,html:$('#app').innerHTML,steps:$('#steps').innerHTML,answer:$('#answer')?.value}}
 function checkpoint(){if(page==='learning'){progress.resume=snapshot();save()}if(page==='chat'){progress.chat=chatState;save()}}
 function refreshScenePrompt(){if($('#app').innerHTML.includes('class="lesson-bridge"')){sentenceBridge();return}document.querySelectorAll('.lesson-bridge>h2,.lesson-bridge>.goal-copy').forEach(el=>el.remove());if(phase===2){document.querySelectorAll('.inline-hint,#hint').forEach(el=>el.remove());}document.querySelectorAll('.goal-audio').forEach(b=>b.remove());const hint=$('#hint');if(hint&&hint.textContent.trim()){const s=sentences[activeSentence],q=current();hint.innerHTML=phase===0?translationHint(s.zh,s.en):q?translationHint(q.prompt,q.mode==='gap'||q.mode==='order'?s.en:q.solution):hint.innerHTML;}if(phase===0){const p=$('.scene p');if(p)p.textContent=sentences[activeSentence].context+'尝试用英语说出：'}}
-function resumeLesson(){const r=progress.resume;if(!r)return home();if(r.flowVersion!==15){activeLesson=r.activeLesson;activeSentence=r.activeSentence;learningMode=r.learningMode;return startSentence()}activeSentence=r.activeSentence;activeLesson=r.activeLesson;learningMode=r.learningMode;reviewMode=r.reviewMode||'analysis';configure();({phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory}=r);page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(learningMode==='original'?'口头翻译':units[0].lessons[activeLesson],learningMode==='original'?'leaveOriginal()':'leaveLearning()');$('#app').innerHTML=r.html;$('#steps').innerHTML=stageNav();if($('#answer'))$('#answer').value=r.answer||'';refreshScenePrompt();if(activeSentence===1&&r.readyVersion!==2){navHistory=[];results=[];if(phase===0){renderStart();$('#answer').value=r.answer||''}else if(phase===1)renderReview();else if(phase<4){queue=tasks.map(t=>({...t}));index=Math.min(index,queue.length-1);loadTask()}else renderLessonReview(false);checkpoint();}}
+function resumeLesson(){const r=progress.resume;if(!r)return home();if(r.flowVersion!==16){activeLesson=r.activeLesson;activeSentence=r.activeSentence;learningMode=r.learningMode;return startSentence()}activeSentence=r.activeSentence;activeLesson=r.activeLesson;learningMode=r.learningMode;reviewMode=r.reviewMode||'analysis';configure();({phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory}=r);page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(learningMode==='original'?'口头翻译':units[0].lessons[activeLesson],learningMode==='original'?'leaveOriginal()':'leaveLearning()');$('#app').innerHTML=r.html;$('#steps').innerHTML=stageNav();if($('#answer'))$('#answer').value=r.answer||'';refreshScenePrompt();if(activeSentence===1&&r.readyVersion!==2){navHistory=[];results=[];if(phase===0){renderStart();$('#answer').value=r.answer||''}else if(phase===1)renderReview();else if(phase<4){queue=tasks.map(t=>({...t}));index=Math.min(index,queue.length-1);loadTask()}else renderLessonReview(false);checkpoint();}}
 function leaveLearning(){checkpoint();page='other';home()}
 function startLesson(l){progress.questionDrafts=progress.questionDrafts||{};for(const key of Object.keys(progress.questionDrafts))if([l*2,l*2+1].includes(Number(key.split(':')[0])))delete progress.questionDrafts[key];progress.lessonAnswers=progress.lessonAnswers||{};progress.lessonAnswers[l]=[];delete sentenceViews[l*2];delete sentenceViews[l*2+1];activeLesson=l;activeSentence=l*2;learningMode='lesson';startSentence()}
 function configure(){const s=sentences[activeSentence];target=s.en;dictionary=s.chunks.map((word,i)=>({word,meaning:s.words[i]}));tasks=[{id:'recall',mode:'text',stage:3,skill:'原句表达',title:'',translate:true,prompt:s.zh,solution:s.en,hint:s.core},...s.transfer.map((t,i)=>({id:'transfer_'+i,mode:'text',stage:3,skill:'新句运用',title:'',translate:true,prompt:t[0],solution:t[1],hint:s.core}))];}
@@ -116,7 +119,7 @@ function scoreCards(d){
 }
 renderReview=function(nextAction="begin()"){
  reviewMode='analysis';const s=sentences[activeSentence],d=first?diagnose(first):{html:'尚未作答',g:null,m:null,notes:[]},practice=learningMode==='lesson';
- layout(`${learningStem()}<div id="reviewLower"><div class="english review-target">${esc(s.en).replace(esc(s.core),`<span class="green">${esc(s.core)}</span>`)}<button class="audio-icon" aria-label="朗读目标表达" onclick="speak(target)">${speakerIcon}</button></div><div class="explain-panel"><div class="core-meaning"><b>${esc(s.core)}</b><p>${s.meaning}</p><p>${s.usage}</p></div></div><details class="answer-analysis" ${d.g===100&&d.m===100?'':'open'}><summary>你的回答 <span>语法 ${d.g??'—'} · 语义 ${d.m??'—'}</span></summary><p class="answer-original">${d.html}</p>${scoreCards(d)}</details></div><div class="actions"><button class="primary" id="continue" onclick="${practice?'beginReviewSpeaking()':nextAction}">继续</button></div>`);initLearningSupport();entry(s);save();checkpoint();
+ layout(`${learningStem()}<div id="reviewLower"><div class="english review-target">${esc(s.en).replace(esc(s.core),`<span class="green">${esc(s.core)}</span>`)}<button class="audio-icon" aria-label="朗读目标表达" onclick="speak(target)">${speakerIcon}</button></div><div class="explain-panel">${coreExplanation(s)}</div><details class="answer-analysis" ${d.g===100&&d.m===100?'':'open'}><summary>你的回答 <span>语法 ${d.g??'—'} · 语义 ${d.m??'—'}</span></summary><p class="answer-original">${d.html}</p>${scoreCards(d)}</details></div><div class="actions"><button class="primary" id="continue" onclick="${practice?'beginReviewSpeaking()':nextAction}">继续</button></div>`);initLearningSupport();entry(s);save();checkpoint();
 };
 function beginReviewSpeaking(){
  if(learningMode!=='lesson')return;
@@ -195,7 +198,7 @@ function leaveOriginal(){progress.resume=null;save();page='other';library()}
 function finishSentence(){if(learningMode==='original')return leaveOriginal();progress.resume=null;save();page='other';expressionDetail(activeSentence)}
 function toggleFavorite(id,button){const s=sentences.find(x=>x.id===id),e=entry(s);e.favorite=!e.favorite;save();if(button){button.textContent=e.favorite?'★ 已收藏':'☆ 收藏';button.classList.toggle('saved',e.favorite)}}
 function library(){checkpoint();libraryFilter='favorites';const list=sentences.filter(s=>progress.entries[s.id]?.favorite);shell('我的收藏',`${list.length?list.map(s=>`<button class="expression-card" onclick="reviewExpression(${sentences.indexOf(s)},false,true)"><div><b>${s.core}</b><span>★</span></div><p class="expression-original" lang="en">${esc(s.en)}</p><p class="expression-translation">${s.zh}</p></button>`).join(''):'<div class="empty-state"><span>☆</span><h3>还没有收藏</h3><button class="primary" onclick="home()">去学习</button></div>'}`,'','home()','library')}
-function expressionDetail(i){checkpoint();const s=sentences[i],e=entry(s);shell('表达详情',`<div class="expression-heading"><span class="small">${units[0].lessons[s.lesson]}</span><h2>${s.core}</h2>${favoriteControls(s)}</div><p>${s.meaning}</p><div class="harvest-card"><span class="small">学习句</span><p class="english">${esc(s.en)}<button class="audio-icon" aria-label="朗读句子" onclick="speak(sentences[${i}].en)">${speakerIcon}</button></p><p>${s.zh}</p><div class="core-meaning"><p>${s.usage}</p></div></div>${e.examples.length?`<h3 class="section-title">我练过的句子</h3>${e.examples.filter(t=>normalize(t)!==normalize(s.en)).map(t=>`<p class="example-history">${esc(t)}</p>`).join('')}`:''}<p class="small">${e.status}${e.attempts?' · 已练 '+e.attempts+' 次':''}</p>`,`<div class="actions"><button class="primary" onclick="reviewExpression(${i})">复习一下</button><button class="secondary" onclick="chooseMore(${i})">换个情境练</button></div>`,'library()')}
+function expressionDetail(i){checkpoint();const s=sentences[i],e=entry(s);shell('表达详情',`<div class="expression-heading"><span class="small">${units[0].lessons[s.lesson]}</span><h2>${s.core}</h2>${favoriteControls(s)}</div><p>${s.meaning}</p><div class="harvest-card"><span class="small">学习句</span><p class="english">${esc(s.en)}<button class="audio-icon" aria-label="朗读句子" onclick="speak(sentences[${i}].en)">${speakerIcon}</button></p><p>${s.zh}</p>${coreExplanation(s)}</div>${e.examples.length?`<h3 class="section-title">我练过的句子</h3>${e.examples.filter(t=>normalize(t)!==normalize(s.en)).map(t=>`<p class="example-history">${esc(t)}</p>`).join('')}`:''}<p class="small">${e.status}${e.attempts?' · 已练 '+e.attempts+' 次':''}</p>`,`<div class="actions"><button class="primary" onclick="reviewExpression(${i})">复习一下</button><button class="secondary" onclick="chooseMore(${i})">换个情境练</button></div>`,'library()')}
 function reviewExpression(i,extra=false,originalOnly=false){activeSentence=i;activeLesson=sentences[i].lesson;learningMode=originalOnly?'original':extra?'extra':'review';configure();navHistory=[];results=[];first='';firstHint=0;queue=extra?sentences[i].extra.map((t,n)=>({id:'extra_'+n,mode:'text',stage:3,skill:'新句运用',translate:true,title:'',prompt:t[0],solution:t[1],hint:sentences[i].core})):tasks.filter(t=>originalOnly?t.id==='recall':t.stage===3);index=0;page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(originalOnly?'口头翻译':extra?'换个情境练':'复习表达',originalOnly?'leaveOriginal()':'leaveLearning()');loadTask()}
 function chooseMore(i){shell('换个情境练',`<span class="pill">${sentences[i].core}</span><h2 class="intro-title">换两句话，再用一次。</h2><div class="task-outline">${sentences[i].extra.map((x,n)=>`<div><span>${n+1}</span>${x[0]}</div>`).join('')}</div><p class="small">本版使用预设例句。</p>`,`<div class="actions"><button class="primary" onclick="reviewExpression(${i},true)">继续</button></div>`,`expressionDetail(${i})`)}
 function reviewNext(){const i=sentences.map((s,i)=>({i,e:progress.entries[s.id]})).filter(x=>x.e).sort((a,b)=>(a.e.last||0)-(b.e.last||0))[0]?.i;if(i===undefined)return library();reviewExpression(i)}
@@ -210,16 +213,16 @@ const chatTasks=[
 ];
 const chatGoals=chatTasks.map(task=>task.label);
 const chatPrompts=[
- 'Morning, everyone. Thanks for joining. How is the product development going?',
- "Thanks. Users reported login and speed issues. What should we fix first?",
- 'Let’s fix the login issue first. When should we follow up?'
+ 'Morning, everyone. Thanks for joining. Let’s start with our current plan. How is the product development going?',
+ 'Good to hear. We also have some user feedback. Some users can’t log in. Others say the app is slow. We have different priorities. How should we move forward?',
+ 'Agreed. Let’s fix the login issue first. We’ll move the deadline to next Friday. When should we check our progress again?'
 ];
 const chatTranslations=[
- '大家早上好。谢谢大家来参加。产品开发进展怎么样？',
- '谢谢。用户反馈了登录和速度问题。我们先解决什么？',
- '我们先解决登录问题。什么时候再跟进？'
+ '大家早上好。谢谢大家来参加。我们先说说目前的计划。产品开发进展怎么样？',
+ '听到这个消息真好。我们也收到了一些用户反馈。有些用户无法登录。还有人说应用很慢。大家的优先考虑不一样。接下来我们怎么推进？',
+ '同意。我们先解决登录问题。截止日期改到下周五。我们什么时候再一起看看进展？'
 ];
-const chatSpeakers=['同事','同事','同事'];
+const chatSpeakers=['老板','老板','老板'];
 const bulbIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18h6M10 21h4M8.4 14.7a6 6 0 1 1 7.2 0c-1 .8-1.1 1.5-1.1 2.3h-5c0-.8-.1-1.5-1.1-2.3Z"/></svg>';
 function chatLines(text,translation,name='同事'){
  const english=text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text],chinese=translation.match(/[^。！？]+[。！？]+|[^。！？]+$/g)||[translation];
@@ -227,7 +230,7 @@ function chatLines(text,translation,name='同事'){
  return english.map((line,i)=>({role:'ai',name,text:line.trim(),translation:(chinese[i]||'').trim()}));
 }
 let chatRevealTimer=null;
-function newChat(){return {version:14,checks:Array(3).fill(false),messages:[{role:'scene',text:'产品早会'},...chatLines(chatPrompts[0],chatTranslations[0])],visibleCount:2,group:0,draft:'',inputMode:'voice',hintLevel:0,done:false}}
+function newChat(){return {version:15,checks:Array(3).fill(false),messages:[{role:'scene',text:'产品早会'},...chatLines(chatPrompts[0],chatTranslations[0],chatSpeakers[0])],visibleCount:2,group:0,draft:'',inputMode:'voice',hintLevel:0,done:false}}
 function chatWaiting(){return chatState.visibleCount<chatState.messages.length}
 function revealChatLine(){
  if(chatRevealTimer)clearTimeout(chatRevealTimer);chatRevealTimer=null;
@@ -238,7 +241,7 @@ const keyboardIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 function chatComposer(){const keyboard=chatState.inputMode==='keyboard';return `<div class="voice-controls">${keyboard?'':`<button class="mic" aria-label="麦克风作答" onclick="chatMic()">${micIcon}</button>`}<button class="input-mode-toggle" aria-label="${keyboard?'切换为语音作答':'切换为键盘输入'}" onclick="toggleChatInput()">${keyboard?micIcon:keyboardIcon}</button><button class="send-message" onclick="sendChat()">发送</button></div>`}
 function toggleChatInput(){if(chatWaiting()||chatState.done)return;keepChatDraft();chatState.inputMode=chatState.inputMode==='keyboard'?'voice':'keyboard';renderChat();if(chatState.inputMode==='keyboard')$('#chatAnswer')?.focus()}
 
-function startChat(){checkpoint();page='chat';chatState=progress.chat?.version===14?progress.chat:newChat();renderChat()}
+function startChat(){checkpoint();page='chat';chatState=progress.chat?.version===15?progress.chat:newChat();renderChat()}
 function chatTargets(g){return [sentences[chatTasks[g].sentenceIndex]]}
 function chatFeedback(f){return `<section class="dialog-feedback grammar-only"><div class="grammar-scoreline"><span>语法准确性</span><b>${f.g??'—'}${f.g===null?'':'<small> / 100</small>'}</b></div><p>${esc(f.grammar)}</p><details class="dialog-analysis"><summary>参考表达</summary>${chatTargets(f.group).map(s=>`<p class="english">${esc(s.en).replace(esc(s.core),`<span class="green">${esc(s.core)}</span>`)}</p>`).join('')}</details></section>`}
 function renderChatMessage(m,i){
