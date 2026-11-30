@@ -153,4 +153,4 @@ body.in-lesson,body.in-lesson header,body.in-lesson .card,body.in-lesson .lesson
 
 .in-lesson .lesson-complete-title{font-size:28px;line-height:1.4;font-weight:700;text-align:center;margin:16px 0 28px}
 
-.core-meaning .explanation-label{display:block;font-size:12px;color:#7b8593;font-weight:400;margin-bottom:3px}.core-meaning>p,.collocation-lines{margin:12px 0 0}.collocation-lines p{margin:4px 0;font-size:14px;line-height:1.65}
+.core-meaning>p{margin:8px 0 0;font-size:14px;line-height:1.75}
