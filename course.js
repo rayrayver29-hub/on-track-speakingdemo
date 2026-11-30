@@ -26,6 +26,7 @@ if(progress.trackQuestionVersion!==3){
  progress.resume=null;progress.chat=null;progress.trackQuestionVersion=3;
  try{localStorage.setItem(STORE,JSON.stringify(progress))}catch{}
 }
+let reviewMode='analysis';
 let activeSentence=0,activeLesson=0,learningMode='lesson',page='home',libraryFilter='all',chatState=null;
 const originalDiagnose=diagnose,originalAssess=assess,originalCheck=check,originalPick=pick,originalBack=goBack,originalRemember=remember;
 const speakerIcon='<img src="assets/goal/speaker.svg" width="24" height="24" alt="">';
@@ -72,14 +73,14 @@ function readGoal(button){
  audio.onended=()=>{if(goalAudio===audio){stopGoalAudio();button.setAttribute('aria-label','重新播放情景引入')}};audio.onerror=fail;
  audio.play().catch(fail);
 }
-function snapshot(){return {flowVersion:10,readyVersion:2,activeSentence,activeLesson,learningMode,phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory,html:$('#app').innerHTML,steps:$('#steps').innerHTML,answer:$('#answer')?.value}}
+function snapshot(){return {flowVersion:11,reviewMode,readyVersion:2,activeSentence,activeLesson,learningMode,phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory,html:$('#app').innerHTML,steps:$('#steps').innerHTML,answer:$('#answer')?.value}}
 function checkpoint(){if(page==='learning'){progress.resume=snapshot();save()}if(page==='chat'){progress.chat=chatState;save()}}
 function refreshScenePrompt(){if($('#app').innerHTML.includes('class="lesson-bridge"')){sentenceBridge();return}document.querySelectorAll('.lesson-bridge>h2,.lesson-bridge>.goal-copy').forEach(el=>el.remove());if(phase===2){document.querySelectorAll('.inline-hint,#hint').forEach(el=>el.remove());}document.querySelectorAll('.goal-audio').forEach(b=>b.remove());const hint=$('#hint');if(hint&&hint.textContent.trim()){const s=sentences[activeSentence],q=current();hint.innerHTML=phase===0?translationHint(s.zh,s.en):q?translationHint(q.prompt,q.mode==='gap'||q.mode==='order'?s.en:q.solution):hint.innerHTML;}if(phase===0){const p=$('.scene p');if(p)p.textContent=sentences[activeSentence].context+'尝试用英语说出：'}}
-function resumeLesson(){const r=progress.resume;if(!r)return home();if(r.flowVersion!==10){activeLesson=r.activeLesson;activeSentence=r.activeSentence;learningMode=r.learningMode;return startSentence()}activeSentence=r.activeSentence;activeLesson=r.activeLesson;learningMode=r.learningMode;configure();({phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory}=r);page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(learningMode==='original'?'口头翻译':units[0].lessons[activeLesson],learningMode==='original'?'leaveOriginal()':'leaveLearning()');$('#app').innerHTML=r.html;$('#steps').innerHTML=stageNav();if($('#answer'))$('#answer').value=r.answer||'';refreshScenePrompt();if(activeSentence===1&&r.readyVersion!==2){navHistory=[];results=[];if(phase===0){renderStart();$('#answer').value=r.answer||''}else if(phase===1)renderReview();else if(phase<4){queue=tasks.map(t=>({...t}));index=Math.min(index,queue.length-1);loadTask()}else renderLessonReview(false);checkpoint();}}
+function resumeLesson(){const r=progress.resume;if(!r)return home();if(r.flowVersion!==11){activeLesson=r.activeLesson;activeSentence=r.activeSentence;learningMode=r.learningMode;return startSentence()}activeSentence=r.activeSentence;activeLesson=r.activeLesson;learningMode=r.learningMode;reviewMode=r.reviewMode||'analysis';configure();({phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory}=r);page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(learningMode==='original'?'口头翻译':units[0].lessons[activeLesson],learningMode==='original'?'leaveOriginal()':'leaveLearning()');$('#app').innerHTML=r.html;$('#steps').innerHTML=stageNav();if($('#answer'))$('#answer').value=r.answer||'';refreshScenePrompt();if(activeSentence===1&&r.readyVersion!==2){navHistory=[];results=[];if(phase===0){renderStart();$('#answer').value=r.answer||''}else if(phase===1)renderReview();else if(phase<4){queue=tasks.map(t=>({...t}));index=Math.min(index,queue.length-1);loadTask()}else renderLessonReview(false);checkpoint();}}
 function leaveLearning(){checkpoint();page='other';home()}
-function startLesson(l){progress.lessonAnswers=progress.lessonAnswers||{};progress.lessonAnswers[l]=[];delete sentenceViews[l*2];delete sentenceViews[l*2+1];activeLesson=l;activeSentence=l*2;learningMode='lesson';startSentence()}
+function startLesson(l){progress.questionDrafts=progress.questionDrafts||{};for(const key of Object.keys(progress.questionDrafts))if([l*2,l*2+1].includes(Number(key.split(':')[0])))delete progress.questionDrafts[key];progress.lessonAnswers=progress.lessonAnswers||{};progress.lessonAnswers[l]=[];delete sentenceViews[l*2];delete sentenceViews[l*2+1];activeLesson=l;activeSentence=l*2;learningMode='lesson';startSentence()}
 function configure(){const s=sentences[activeSentence];target=s.en;dictionary=s.chunks.map((word,i)=>({word,meaning:s.words[i]}));tasks=[{id:'recall',mode:'text',stage:3,skill:'原句表达',title:'',translate:true,prompt:s.zh,solution:s.en,hint:s.core},...s.transfer.map((t,i)=>({id:'transfer_'+i,mode:'text',stage:3,skill:'新句运用',title:'',translate:true,prompt:t[0],solution:t[1],hint:s.core}))];}
-function startSentence(){configure();navHistory=[];phase=0;index=0;first='';firstHint=0;hints=0;errors=0;results=[];queue=[];pending=null;page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(units[0].lessons[activeLesson],'leaveLearning()');renderStart();checkpoint()}
+function startSentence(){reviewMode='analysis';configure();navHistory=[];phase=0;index=0;first='';firstHint=0;hints=0;errors=0;results=[];queue=[];pending=null;page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(units[0].lessons[activeLesson],'leaveLearning()');renderStart();first=getQuestionDraft('attempt');$('#answer').value=first;checkpoint()}
 const sentenceViews={};
 function expandedStages(){if(learningMode!=='lesson')return '';const selected=phase===4?2:activeSentence%2;return `<nav class="lesson-route" aria-label="本课进度">${['第 1 句','第 2 句','学习回顾'].map((title,i)=>`<button class="route-item ${selected===i?'active':''}" onclick="${i===2?'jumpStage(4)':`jumpSentence(${i})`}" ${selected===i?'aria-current="step"':''}>${title}</button>`).join('')}</nav>${phase===4?'':`<nav class="sentence-stages" aria-label="当前句学习环节">${[[0,'尝试表达'],[1,'反馈解析'],[3,phase===3&&index<queue.length?`加练 ${index+1}/${queue.length}`:'加练']].map(([i,l],n)=>`<button class="step ${i===phase?'active':''}" onclick="jumpStage(${i})" ${i===phase?'aria-current="step"':''}>${l}</button>`).join('')}</nav>`}`}
 function lessonProgress(){
@@ -92,12 +93,12 @@ function markLessonAnswer(kind){
  if(!list.includes(key))list.push(key);save();$('#steps').innerHTML=stageNav();
 }
 function stageNav(){
- if(learningMode!=='lesson')return '';
+ if(learningMode!=='lesson')return `<div class="learning-navigation">${questionBackButton()}</div>`;
  const {total,done}=lessonProgress();
- return `<details class="lesson-progress-menu"><summary aria-label="展开或收起学习进度与环节跳转"><span class="whole-lesson-progress" role="progressbar" aria-label="整课答题进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="已作答 ${done} 题，共 ${total} 题"><i style="width:${total?done/total*100:0}%"></i></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="progress-popover"><p>${done} / ${total} 题</p>${expandedStages()}</div></details>`;
+ return `<div class="learning-navigation">${questionBackButton()}<details class="lesson-progress-menu"><summary aria-label="展开或收起学习进度与环节跳转"><span class="whole-lesson-progress" role="progressbar" aria-label="整课答题进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="已作答 ${done} 题，共 ${total} 题"><i style="width:${total?done/total*100:0}%"></i></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="progress-popover"><p>${done} / ${total} 题</p>${expandedStages()}</div></details></div>`;
 }
 const firstAttemptSubmit=submitFirst;
-submitFirst=function(){if($('#answer')?.value.trim())markLessonAnswer('attempt');firstAttemptSubmit()};
+submitFirst=function(){if($('#answer')?.value.trim()){storeQuestionDraft('attempt',$('#answer').value);markLessonAnswer('attempt')}firstAttemptSubmit()};
 
 function cacheSentenceView(){if(learningMode==='lesson'&&page==='learning'&&phase<4)sentenceViews[activeSentence]=structuredClone(snapshot())}
 function jumpSentence(n){if(phase!==4&&activeSentence%2===n)return;cacheSentenceView();const next=activeLesson*2+n,saved=sentenceViews[next];if(saved){progress.resume=structuredClone(saved);resumeLesson();checkpoint()}else{activeSentence=next;startSentence()}}
@@ -114,13 +115,29 @@ function scoreCards(d){
  return `<div class="scoregrid">${[['语法正确性',d.g,reason('语法：',d.g===null?'暂无法评测':'句子结构与主谓搭配正确。')],['语义贴合度',d.m,reason('语义：',d.m===null?'暂无法评测':'完整传达了题目中的意思。')]].map(([label,n,why])=>`<div class="score"><div class="scoreline"><span>${label}</span><strong>${n??'—'}</strong></div><p>${esc(why)}</p></div>`).join('')}</div>`;
 }
 renderReview=function(nextAction="begin()"){
- const s=sentences[activeSentence],d=first?diagnose(first):{html:'尚未作答',g:null,m:null,notes:[]},practice=learningMode==='lesson';
- layout(`<div class="review-translation">${s.zh}</div><div class="explain-panel"><div class="english">${s.chunks.map((c,i)=>c===s.core?`<span class="green">${esc(c)}</span>`:lookupUnit(c,i)+(s.en.startsWith('Overall')&&i===0?',':'')).join(' ')}${s.en.endsWith('?')?'?':'.'}<button class="audio-icon" aria-label="朗读目标表达" onclick="speak(target)">${speakerIcon}</button></div><span id="audioNote" role="status"></span><div class="core-meaning"><b>${esc(s.core)}</b><p>${s.meaning}</p><p>${s.usage}</p></div></div><details class="answer-analysis" ${d.g===100&&d.m===100?'':'open'}><summary>你的回答 <span>语法 ${d.g??'—'} · 语义 ${d.m??'—'}</span></summary><p class="answer-original">${d.html}</p>${scoreCards(d)}</details>${practice?`<section class="review-speaking"><label for="answer">说一遍</label>${input('待回答')}<div id="feedback" role="status"></div></section>`:''}<div class="actions"><button class="primary" id="continue" onclick="${practice?'submitReviewPractice()':nextAction}">继续</button></div>`);entry(s);save();checkpoint();
+ reviewMode='analysis';const s=sentences[activeSentence],d=first?diagnose(first):{html:'尚未作答',g:null,m:null,notes:[]},practice=learningMode==='lesson';
+ layout(`<div class="review-translation" id="reviewPrompt">${s.zh}</div><div id="reviewLower"><div class="english review-target">${s.chunks.map((c,i)=>c===s.core?`<span class="green">${esc(c)}</span>`:lookupUnit(c,i)+(s.en.startsWith('Overall')&&i===0?',':'')).join(' ')}${s.en.endsWith('?')?'?':'.'}<button class="audio-icon" aria-label="朗读目标表达" onclick="speak(target)">${speakerIcon}</button></div><span id="audioNote" role="status"></span><div class="explain-panel"><div class="core-meaning"><b>${esc(s.core)}</b><p>${s.meaning}</p><p>${s.usage}</p></div></div><details class="answer-analysis" ${d.g===100&&d.m===100?'':'open'}><summary>你的回答 <span>语法 ${d.g??'—'} · 语义 ${d.m??'—'}</span></summary><p class="answer-original">${d.html}</p>${scoreCards(d)}</details></div><div class="actions"><button class="primary" id="continue" onclick="${practice?'beginReviewSpeaking()':nextAction}">继续</button></div>`);entry(s);save();checkpoint();
 };
+function beginReviewSpeaking(){
+ if(learningMode!=='lesson')return;
+ reviewMode='speaking';clearAttemptSupport();stopGoalAudio();
+ const lower=$('#reviewLower'),dock=$('.bottom-dock');
+ lower.innerHTML=`<section class="review-speaking">${input('待回答')}<div id="feedback" role="status"></div></section>`;
+ const mic=$('#reviewLower .recordbar');dock.innerHTML='';if(mic)dock.append(mic);
+ const actions=document.createElement('div');actions.className='actions';actions.innerHTML='<button class="primary" id="continue" onclick="submitReviewPractice()">继续</button>';dock.append(actions);
+ $('#answer').value=getQuestionDraft('repeat');const scroll=$('.lesson-scroll');if(scroll)scroll.scrollTop=0;checkpoint();
+}
+function questionBackButton(){return '<button class="question-back" onclick="goBack()" aria-label="返回上一题或上一页"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'}
+function storeQuestionDraft(kind,text){progress.questionDrafts=progress.questionDrafts||{};progress.questionDrafts[activeSentence+':'+kind]=text;save()}
+function getQuestionDraft(kind){return progress.questionDrafts?.[activeSentence+':'+kind]||''}
+function openPreviousExtra(n){
+ page='learning';configure();queue=tasks.filter(t=>t.id!=='recall').map(t=>({...t}));index=n;loadTask();$('#answer').value=getQuestionDraft(current().id);checkpoint();
+}
 function submitReviewPractice(){
+ if(reviewMode!=='speaking')return;
  const text=$('#answer')?.value.trim();if(!text)return feedback('请先作答。');
  stopRecord();const d=diagnose(text),e=entry(sentences[activeSentence]);
- e.lastReview={answer:text,grammar:d.g,semantic:d.m,notes:d.notes};e.last=Date.now();markLessonAnswer('repeat');save();
+ storeQuestionDraft('repeat',text);e.lastReview={answer:text,grammar:d.g,semantic:d.m,notes:d.notes};e.last=Date.now();markLessonAnswer('repeat');save();
  $('#feedback').innerHTML=scoreCards(d);$('#feedback').scrollIntoView({block:'nearest'});$('#continue').setAttribute('onclick','begin()');checkpoint();
 }
 begin=function(){remember();queue=tasks.filter(t=>t.id!=='recall').map(t=>({...t}));index=0;results=[];retryKeys=new Set();loadTask()};
@@ -137,17 +154,38 @@ function scoreExtraQuestion(){
  const corrected=normalize(text).replace(/\bwe is\b/g,'we are').replace(/\bare you on track to\b/g,'are you on track with').replace(/\bon track to the\b/g,'on track with the').replace(/\blets\b/g,"let's");
  const minorError=!exact&&corrected===normalize(q.solution);
  const g=exact||known?100:minorError?80:null,m=exact||minorError?100:null;
- pending={id:q.id,skill:q.skill,stage:q.stage,text,status:exact?'complete':'reviewed',grammar:g,semantic:m};markLessonAnswer(q.id);
+ storeQuestionDraft(q.id,text);pending={id:q.id,skill:q.skill,stage:q.stage,text,status:exact?'complete':'reviewed',grammar:g,semantic:m};markLessonAnswer(q.id);
  layout(`<span class="extra-pill">加练题</span><div class="review-translation">${esc(q.prompt)}</div><div class="compare"><label>你的回答</label><p>${esc(text)}</p></div><div class="scoregrid">${[['语法正确性',g,g===100?'句子结构与语法正确。':g===80?'意思已表达清楚，请核对参考表达中的动词或介词搭配。':'演示暂无法准确判断这句的语法，请对照参考表达。'],['语义贴合度',m,m===100?'完整传达了题目中的意思。':'演示暂无法准确判断语义贴合度，请对照参考表达。']].map(([label,n,reason])=>`<div class="score"><div class="scoreline"><span>${label}</span><strong>${n??'—'}${n===null?'':'<small> / 100</small>'}</strong></div><p>${reason}</p></div>`).join('')}</div><div class="explain-panel"><span class="small">参考表达</span><p class="english">${esc(q.solution)}<button class="audio-icon" aria-label="朗读参考表达" onclick="speak(current().solution)">${speakerIcon}</button></p></div><div class="actions"><button class="primary" onclick="advance()">继续</button></div>`);checkpoint();
 }
 check=function(){if(learningMode==='original')return scoreOriginalReview();if(isExtraQuestion(current()))return scoreExtraQuestion();originalCheck();checkpoint()};pick=function(i){originalPick(i);checkpoint()};
 remember=function(){originalRemember();navHistory[navHistory.length-1].activeSentence=activeSentence};
-goBack=function(){if(navHistory.length){page='learning';const prev=navHistory[navHistory.length-1];if(prev.activeSentence!==undefined){activeSentence=prev.activeSentence;configure()}originalBack();$('#steps').innerHTML=stageNav();refreshScenePrompt();checkpoint()}else if(learningMode==='original')leaveOriginal();else lessonIntro(0,activeLesson)};
+goBack=function(){
+ stopRecord();if('speechSynthesis' in window)speechSynthesis.cancel();
+ if(learningMode!=='lesson'){
+  if(learningMode!=='original'&&phase===3&&index>0){index--;loadTask();return}
+  return leaveOriginal();
+ }
+ if(phase===0)storeQuestionDraft('attempt',$('#answer')?.value||'');
+ if(phase===1&&reviewMode==='speaking')storeQuestionDraft('repeat',$('#answer')?.value||'');
+ if(phase===3&&current()&&!pending)storeQuestionDraft(current().id,$('#answer')?.value||'');
+ navHistory=[];page='learning';
+ if(phase===4){activeSentence=activeLesson*2+1;return openPreviousExtra(sentences[activeSentence].transfer.length-1)}
+ if(phase===3&&index>=queue.length&&queue.length)return openPreviousExtra(sentences[activeSentence].transfer.length-1);
+ if(phase===3&&current()){
+  if(index>0)return openPreviousExtra(index-1);
+  first=getQuestionDraft('attempt');phase=1;pending=null;renderReview();return beginReviewSpeaking();
+ }
+ if(activeSentence%2===1){activeSentence=activeLesson*2;configure();queue=tasks.filter(t=>t.id!=='recall').map(t=>({...t}));index=queue.length;pending=null;return sentenceBridge()}
+ lessonIntro(0,activeLesson);
+};
 feedback=function(t,good=false){$('#feedback').innerHTML=`<div class="feedback ${good?'success':''}">${t}</div>`;$('#feedback').scrollIntoView({block:'nearest'})};
 function favoriteControls(s){const saved=!!progress.entries[s.id]?.favorite;return `<div class="favorite-controls"><button class="favorite ${saved?'saved':''}" onclick="toggleFavorite('${s.id}',this)">${saved?'★ 已收藏':'☆ 收藏'}</button><button class="favorites-entry" onclick="library('favorites')">我的收藏 <span aria-hidden="true">›</span></button></div>`}
 function harvest(s){return `<div class="harvest-card"><h3>${s.core}</h3><p class="english">${esc(s.en)}</p><p>${s.zh}</p>${favoriteControls(s)}</div>`}
 renderResults=function(){const s=sentences[activeSentence],e=entry(s),tested=results.filter(r=>r.stage===3),pass=tested.length>0&&tested.every(r=>r.status==='complete');e.status=pass?'已完成练习':'需要再练';e.last=Date.now();e.attempts++;e.examples=[...new Set([...e.examples,...tested.filter(r=>r.status==='complete').map(r=>r.text)])];save();if(learningMode==='lesson'){if(activeSentence%2===0)return sentenceBridge();if(!progress.lessons.includes(activeLesson))progress.lessons.push(activeLesson);progress.resume=null;save();return renderLessonReview(true)}layout(`<div class="bigcheck">${pass?'✓':'↗'}</div><h2>本次再练完成</h2>${harvest(s)}<div class="actions"><button class="primary" onclick="finishSentence()">继续</button></div>`);checkpoint()};
-function sentenceBridge(){phase=3;const parts=lessonGoals[activeLesson].parts;layout(`<div class="lesson-bridge"><div class="bridge-done"><span>任务一 · ✓ 已完成</span><h3>${parts[0]}</h3></div><div class="bridge-next"><span>任务二 · 接下来</span><h3>${parts[1]}</h3></div></div><div class="actions"><button class="primary" onclick="nextSentence()">继续</button></div>`);checkpoint()}
+function sentenceBridge(){
+ phase=3;const expressions=lessonGoals[activeLesson].expressions||lessonGoals[activeLesson].parts;
+ layout(`<div class="lesson-bridge"><div class="bridge-done"><span>✓ 已练过</span><h3>${esc(expressions[0])}</h3></div><div class="bridge-next"><span>接下来</span><h3>${esc(expressions[1])}</h3></div></div><div class="actions"><button class="primary" onclick="nextSentence()">继续</button></div>`);checkpoint();
+}
 function nextSentence(){cacheSentenceView();remember();const bridge=navHistory[navHistory.length-1];activeSentence=activeLesson*2+1;startSentence();navHistory=[bridge];renderStart();checkpoint()}
 function renderLessonReview(completed=false){phase=4;layout(`<span class="pill">${completed?'本课已完成':'本课回顾'}</span><h2 class="intro-title">${units[0].lessons[activeLesson]}</h2>${sentences.filter(s=>s.lesson===activeLesson).map(harvest).join('')}${completed?'':''}<div class="actions"><button class="primary" onclick="finishLessonReview()">完成</button></div>`);if(completed){page='review';progress.resume=null;save()}else checkpoint()}
 function finishLessonReview(){progress.resume=null;save();page='other';home()}
