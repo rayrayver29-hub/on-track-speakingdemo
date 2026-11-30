@@ -24,7 +24,7 @@ function chunkSentence(zh,chunks){
 }
 function renderSupportedQuestion(){
  const q=supportQuestion(),s=sentences[activeSentence];
- layout(`${!q.initial&&isExtraQuestion(current())?'<span class="extra-pill">加练题</span>':''}<div class="scene attempt-scene"><p>${q.initial?esc(s.context)+'尝试用英语说出：':'尝试用英语说出：'}</p><div class="attempt-question-row"><div class="attempt-sentence" id="attemptSentence">${chunkSentence(q.zh,q.chunks)}</div><button class="guide-replay" onclick="replayChunkGuide()" aria-label="重看查词引导" title="重看查词引导"><span aria-hidden="true">ⓘ</span></button></div><div class="chunk-translation" id="chunkTranslation" role="status" hidden></div></div><div class="whole-support" id="wholeSupport"><button class="whole-entry" id="wholeEntry" onclick="showWholeAttempt()" aria-expanded="false" aria-controls="wholeTranslation">${bulbIcon}<span>看整句</span></button><div id="wholeTranslation" class="whole-translation" hidden><p lang="en">${esc(q.en)}<button class="audio-icon" onclick="speak(attemptSupport.question.en)" aria-label="朗读整句">${speakerIcon}</button></p><div class="whole-tools"><button class="collapse-icon" onclick="hideWholeAttempt()" aria-label="收起翻译，再试一次" title="收起翻译"><span aria-hidden="true">▴</span></button></div><span id="audioNote" class="small" role="status"></span></div></div>${input()}<div id="feedback"></div><div class="actions" id="actions"><button class="primary" id="continue" onclick="${q.initial?'submitFirst()':'check()'}">继续</button></div>${q.initial?samples(true):''}`);
+ layout(`${!q.initial&&isExtraQuestion(current())?'<span class="extra-pill">加练题</span>':''}<div class="scene attempt-scene"><p>${q.initial?esc(s.context)+'尝试用英语说出：':'尝试用英语说出：'}</p><div class="attempt-question-row"><div class="attempt-sentence" id="attemptSentence">${chunkSentence(q.zh,q.chunks)}<button class="whole-entry" id="wholeEntry" onclick="showWholeAttempt()" aria-expanded="false" aria-controls="wholeTranslation">${bulbIcon}<span>看整句</span></button></div><button class="guide-replay" onclick="replayChunkGuide()" aria-label="重看查词引导" title="重看查词引导"><span aria-hidden="true">ⓘ</span></button><div class="chunk-translation" id="chunkTranslation" role="status" hidden></div></div></div><div class="whole-support" id="wholeSupport"><div id="wholeTranslation" class="whole-translation" hidden><p lang="en">${esc(q.en)}<button class="audio-icon" onclick="speak(attemptSupport.question.en)" aria-label="朗读整句">${speakerIcon}</button></p><div class="whole-tools"><button class="collapse-icon" onclick="hideWholeAttempt()" aria-label="收起翻译，再试一次" title="收起翻译"><span aria-hidden="true">▴</span></button></div><span id="audioNote" class="small" role="status"></span></div></div>${input()}<div id="feedback"></div><div class="actions" id="actions"><button class="primary" id="continue" onclick="${q.initial?'submitFirst()':'check()'}">继续</button></div>${q.initial?samples(true):''}`);
  attemptSupport={root:$('#attemptSentence'),timer:null,looked:false,started:false,open:-1,question:q};
  if(!progress.chunkGuideSeen)guideFrame=requestAnimationFrame(showChunkGuide);
 }
@@ -45,7 +45,8 @@ function lookupAttemptChunk(i,event){
 }
 function showWholeAttempt(){
  if(!attemptSupport||pending)return;
- $('#wholeTranslation').hidden=false;$('#wholeEntry').hidden=true;$('#wholeEntry').setAttribute('aria-expanded','true');$('#chunkTranslation').hidden=true;
+ if(!$('#wholeTranslation').hidden)return hideWholeAttempt();
+ $('#wholeTranslation').hidden=false;$('#wholeEntry').setAttribute('aria-expanded','true');$('#chunkTranslation').hidden=true;
  document.querySelectorAll('.zh-chunk').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-expanded','false')});
  attemptSupport.open=-1;if(attemptSupport.question.initial)firstHint++;checkpoint();
 }
