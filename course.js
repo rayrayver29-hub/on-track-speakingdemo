@@ -47,11 +47,11 @@ const lessonGoals=[
 ];
 const missionContext=lessonGoals.map(lesson=>lesson.context);
 const goalRecordings=['assets/audio/unit1-lesson1-intro.mp3','assets/audio/unit1-lesson2-intro.mp3','assets/audio/unit1-lesson3-intro.mp3','assets/audio/unit1-lesson4-intro.mp3'];
-let currentGoalText='',goalLesson=0,goalAudio=null;
+let currentGoalText='',goalLesson=0,goalAudio=null,resumeFromGoal=false;
 function stopGoalAudio(){if('speechSynthesis' in window)speechSynthesis.cancel();if(goalAudio){const audio=goalAudio;goalAudio=null;audio.onended=null;audio.onerror=null;audio.pause();audio.currentTime=0}const button=$('.goal-speaker');if(button){button.classList.remove('playing');button.setAttribute('aria-pressed','false')}const note=$('#goalAudioStatus');if(note)note.textContent=''}
 const practiceBackgrounds=['周一的早会上，在确认产品开发进度时，你发现了一点小问题……','你把方案初稿发给同事，准备听听对方的反馈……','客户即将首次来访，你正在和同事确认接待安排……'];
-function lessonIntro(u,l){
- checkpoint();const unit=units[u];
+function lessonIntro(u,l,resuming=false){
+ resumeFromGoal=resuming;checkpoint();const unit=units[u];
  if(u!==0){shell(l===3?'实战口语':unit.name,`${l===3?`<p class="practice-intro-copy">${practiceBackgrounds[u]}</p>`:`<h2 class="intro-title">${unit.lessons[l]}</h2>`}<div class="box">本单元已排好课程，语料暂未开放。</div>`,`<div class="actions"><button class="primary" onclick="home()">继续</button></div>`);return}
  const practiceBackground=practiceBackgrounds[u];
  goalLesson=l;currentGoalText=l===3?practiceBackground:lessonGoals[l].intro?lessonGoals[l].intro+lessonGoals[l].expressions.join('。')+'。':missionContext[l]+'这个场景中，常会用到这两种表达：'+lessonGoals[l].parts.join('。')+'。先来尝试说说看吧！';
@@ -60,7 +60,7 @@ function lessonIntro(u,l){
  document.body.classList.add('goal-view');
  readGoal($('.goal-speaker'));
 }
-function continueGoal(l){stopGoalAudio();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('goal-view');l===3?startChat():startLesson(l)}
+function continueGoal(l){stopGoalAudio();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('goal-view');l===3?startChat():resumeFromGoal?(resumeFromGoal=false,startSentence()):startLesson(l)}
 function readGoal(button){
  if(!button)return;
  if(goalLesson<3)return readLearningGoal(button);
@@ -176,7 +176,7 @@ goBack=function(){
   first=getQuestionDraft('attempt');phase=1;pending=null;renderReview();return beginReviewSpeaking();
  }
  if(activeSentence%2===1){activeSentence=activeLesson*2;configure();queue=tasks.filter(t=>t.id!=='recall').map(t=>({...t}));index=queue.length;pending=null;return sentenceBridge()}
- lessonIntro(0,activeLesson);
+ lessonIntro(0,activeLesson,true);
 };
 feedback=function(t,good=false){$('#feedback').innerHTML=`<div class="feedback ${good?'success':''}">${t}</div>`;$('#feedback').scrollIntoView({block:'nearest'})};
 function favoriteControls(s){const saved=!!progress.entries[s.id]?.favorite;return `<div class="favorite-controls"><button class="favorite ${saved?'saved':''}" onclick="toggleFavorite('${s.id}',this)">${saved?'★ 已收藏':'☆ 收藏'}</button><button class="favorites-entry" onclick="library('favorites')">我的收藏 <span aria-hidden="true">›</span></button></div>`}
