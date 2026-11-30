@@ -150,3 +150,5 @@ body.in-lesson,body.in-lesson header,body.in-lesson .card,body.in-lesson .lesson
 /* Keep answer instructions consistent across initial, repeat and extra practice. */
 .answer-area>.answer-instruction,.review-speaking>.answer-instruction{font-size:14px;font-weight:400;line-height:1.6;margin:0 0 12px;color:#6d7785}
 .attempt-sentence .whole-entry{min-width:32px;justify-content:center}
+
+.in-lesson .lesson-complete-title{font-size:28px;line-height:1.4;font-weight:700;text-align:center;margin:16px 0 28px}
