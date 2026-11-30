@@ -133,3 +133,6 @@ body.in-lesson,body.in-lesson header,body.in-lesson .card,body.in-lesson .lesson
 
 .guide-caption{padding:19px 20px;cursor:pointer}.chunk-guide{cursor:pointer;touch-action:manipulation}.goal-text .goal-scene{font-size:14px;font-weight:400;text-align:left;line-height:1.8;color:#65758d;margin:4px 0 16px}.goal-text .goal-context{font-size:14px;line-height:1.7;margin:0 0 18px}.goal-text .goal-invitation{font-size:16px;line-height:1.6;font-weight:600;margin:16px 0 8px;color:#426fba}.goal-view .goal-task-list{margin-bottom:8px}.goal-view .goal-task-list>div{margin-bottom:12px}.goal-view .paper-face{padding-bottom:16px}.goal-view .course-scroll{align-items:safe center}
 @media(max-height:760px){.goal-view .course-scroll{align-items:flex-start;padding-top:84px}.goal-board{padding-top:96px}.goal-wolf{top:-20px;width:86px;height:149px}}
+
+/* Inline spans can wrap within a lookup chunk, unlike native button boxes. */
+.attempt-sentence .zh-chunk{display:inline;white-space:normal;word-break:normal;overflow-wrap:anywhere;min-height:0;padding:3px 0;margin:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}.attempt-sentence .zh-chunk:focus-visible{outline:2px solid #426fba;outline-offset:3px}.lesson-row.practice-row{background:#ffffffa8}.practice-row .lesson-symbol{background:#e6effb;color:#5175a4}

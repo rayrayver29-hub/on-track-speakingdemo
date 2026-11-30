@@ -19,7 +19,7 @@ function supportQuestion(){
 }
 function chunkSentence(zh,chunks){
  let rest=zh,out='';
- chunks.forEach(([cn],i)=>{const at=rest.indexOf(cn);if(at<0)return;const before=rest.slice(0,at);rest=rest.slice(at+cn.length);const punctuation=rest.match(/^[，。？！、：]/)?.[0]||'';rest=rest.slice(punctuation.length);out+=esc(before)+`<button class="zh-chunk" id="zhChunk${i}" onclick="lookupAttemptChunk(${i})" aria-expanded="false" aria-controls="chunkTranslation">${esc(cn+punctuation)}</button>`});
+ chunks.forEach(([cn],i)=>{const at=rest.indexOf(cn);if(at<0)return;const before=rest.slice(0,at);rest=rest.slice(at+cn.length);const punctuation=rest.match(/^[，。？！、：]/)?.[0]||'';rest=rest.slice(punctuation.length);out+=esc(before)+`<span role="button" tabindex="0" class="zh-chunk" id="zhChunk${i}" onclick="lookupAttemptChunk(${i},event)" onkeydown="activateAttemptChunk(${i},event)" aria-expanded="false" aria-controls="chunkTranslation">${esc(cn+punctuation)}</span>`});
  return out+esc(rest);
 }
 function renderSupportedQuestion(){
@@ -31,14 +31,15 @@ function renderSupportedQuestion(){
 renderStart=renderSupportedQuestion;
 const scaffoldTask=renderTask;
 renderTask=function(){const q=current();if(q?.mode==='text'&&(q.id==='recall'||q.id.startsWith('transfer_')))renderSupportedQuestion();else scaffoldTask();checkpoint()};
-function lookupAttemptChunk(i){
+function activateAttemptChunk(i,event){if(event.key==='Enter'||event.key===' '){event.preventDefault();lookupAttemptChunk(i,event)}}
+function lookupAttemptChunk(i,event){
  const a=attemptSupport;if(!a||page!=='learning'||pending)return;
  const bubble=$('#chunkTranslation');
  document.querySelectorAll('.zh-chunk').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-expanded','false')});
  if(a.open===i){a.open=-1;bubble.hidden=true;return}
  a.open=i;const button=$('#zhChunk'+i);button.classList.add('selected');button.setAttribute('aria-expanded','true');
  bubble.innerHTML=`<b lang="en">${esc(a.question.chunks[i][1])}</b>`;bubble.hidden=false;
- const sr=a.root.getBoundingClientRect(),br=button.getBoundingClientRect();bubble.style.setProperty('--pointer-left',Math.max(18,Math.min(sr.width-18,br.left-sr.left+br.width/2))+'px');
+ const sr=a.root.getBoundingClientRect(),rects=Array.from(button.getClientRects?.()||[]),br=rects.find(r=>event?.type==='click'&&event.clientY>=r.top&&event.clientY<=r.bottom&&event.clientX>=r.left&&event.clientX<=r.right)||rects[rects.length-1]||button.getBoundingClientRect();bubble.style.setProperty('--pointer-left',Math.max(18,Math.min(sr.width-18,br.left-sr.left+br.width/2))+'px');
  if(a.question.initial)firstHint++;
  a.looked=true;checkpoint();
 }
