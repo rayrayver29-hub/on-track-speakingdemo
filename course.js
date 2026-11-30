@@ -52,7 +52,7 @@ const missionContext=lessonGoals.map(lesson=>lesson.context);
 const goalRecordings=['assets/audio/unit1-lesson1-intro.mp3','assets/audio/unit1-lesson2-intro.mp3','assets/audio/unit1-lesson3-intro.mp3','assets/audio/unit1-lesson4-intro.mp3'];
 let currentGoalText='',goalLesson=0,goalAudio=null,resumeFromGoal=false;
 function stopGoalAudio(){if('speechSynthesis' in window)speechSynthesis.cancel();if(goalAudio){const audio=goalAudio;goalAudio=null;audio.onended=null;audio.onerror=null;audio.pause();audio.currentTime=0}const button=$('.goal-speaker');if(button){button.classList.remove('playing');button.setAttribute('aria-pressed','false')}const note=$('#goalAudioStatus');if(note)note.textContent=''}
-const practiceBackgrounds=['周一早会上，你向老板汇报开发进度。用户反馈带来了新的需求，团队需要重新对齐优先级和交付安排……','你把方案初稿发给同事，准备听听对方的反馈……','客户即将首次来访，你正在和同事确认接待安排……'];
+const practiceBackgrounds=['周一早会上，老板请你汇报产品开发进度。客户刚提出一个新功能，你们需要讨论交付时间……','你把方案初稿发给同事，准备听听对方的反馈……','客户即将首次来访，你正在和同事确认接待安排……'];
 function lessonIntro(u,l,resuming=false){
  resumeFromGoal=resuming;checkpoint();const unit=units[u];
  if(u!==0){shell(l===3?'实战口语':unit.name,`${l===3?`<p class="practice-intro-copy">${practiceBackgrounds[u]}</p>`:`<h2 class="intro-title">${unit.lessons[l]}</h2>`}<div class="box">本单元已排好课程，语料暂未开放。</div>`,`<div class="actions"><button class="primary" onclick="home()">继续</button></div>`);return}
@@ -208,19 +208,19 @@ reset=resetDemo;
 document.addEventListener('input',e=>{if(e.target.id==='answer')checkpoint()});addEventListener('pagehide',checkpoint);
 const chatTasks=[
  {sentenceIndex:0,label:'汇报开发进度'},
- {sentenceIndex:3,label:'对齐优先解决的问题'},
+ {sentenceIndex:4,label:'提议新的截止日期',en:'How about we push the deadline to next Wednesday?',zh:'我们把截止日期推迟到下周三，怎么样？'},
  {sentenceIndex:5,label:'约定下次跟进'}
 ];
 const chatGoals=chatTasks.map(task=>task.label);
 const chatPrompts=[
- 'Morning, everyone. Thanks for joining. Let’s start with our current plan. How is the product development going?',
- 'Good to hear. Now, about the user feedback. I’d fix the slow app first. But support says the login issue matters more. What do you suggest?',
- 'Agreed. Let’s start with the login issue. We’ll move the deadline to next Friday to give us more time. Anything else before we wrap up?'
+ 'Morning, everyone. Let’s start with the product update. How are things going?',
+ 'Good. The client has just asked for one more feature. When do you think we can have it ready?',
+ 'That might work. But the client hasn’t confirmed the details yet. Let’s wait until we hear from them on Wednesday.'
 ];
 const chatTranslations=[
- '大家早上好。谢谢大家来参加。我们先说说目前的计划。产品开发进展怎么样？',
- '听到这个消息真好。接下来说说用户反馈。我想先解决应用运行慢的问题。但客服认为登录问题更重要。你有什么建议？',
- '同意。我们先解决登录问题。把截止日期改到下周五，多留些时间。结束前还有什么要补充的吗？'
+ '大家早上好。我们先说说产品开发。进展怎么样？',
+ '好的。客户刚提出要增加一个功能。你预计什么时候能做好？',
+ '应该可以。不过客户还没确认具体需求。我们先等本周三收到他们的回复吧。'
 ];
 const chatSpeakers=['老板','老板','老板'];
 const bulbIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18h6M10 21h4M8.4 14.7a6 6 0 1 1 7.2 0c-1 .8-1.1 1.5-1.1 2.3h-5c0-.8-.1-1.5-1.1-2.3Z"/></svg>';
@@ -230,7 +230,7 @@ function chatLines(text,translation,name='同事'){
  return english.map((line,i)=>({role:'ai',name,text:line.trim(),translation:(chinese[i]||'').trim()}));
 }
 let chatRevealTimer=null;
-function newChat(){return {version:16,checks:Array(3).fill(false),messages:[{role:'scene',text:'产品早会'},...chatLines(chatPrompts[0],chatTranslations[0],chatSpeakers[0])],visibleCount:2,group:0,draft:'',inputMode:'voice',hintLevel:0,done:false}}
+function newChat(){return {version:17,checks:Array(3).fill(false),messages:[{role:'scene',text:'产品早会'},...chatLines(chatPrompts[0],chatTranslations[0],chatSpeakers[0])],visibleCount:2,group:0,draft:'',inputMode:'voice',hintLevel:0,done:false}}
 function chatWaiting(){return chatState.visibleCount<chatState.messages.length}
 function revealChatLine(){
  if(chatRevealTimer)clearTimeout(chatRevealTimer);chatRevealTimer=null;
@@ -241,8 +241,8 @@ const keyboardIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 function chatComposer(){const keyboard=chatState.inputMode==='keyboard';return `<div class="voice-controls">${keyboard?'':`<button class="mic" aria-label="麦克风作答" onclick="chatMic()">${micIcon}</button>`}<button class="input-mode-toggle" aria-label="${keyboard?'切换为语音作答':'切换为键盘输入'}" onclick="toggleChatInput()">${keyboard?micIcon:keyboardIcon}</button><button class="send-message" onclick="sendChat()">发送</button></div>`}
 function toggleChatInput(){if(chatWaiting()||chatState.done)return;keepChatDraft();chatState.inputMode=chatState.inputMode==='keyboard'?'voice':'keyboard';renderChat();if(chatState.inputMode==='keyboard')$('#chatAnswer')?.focus()}
 
-function startChat(){checkpoint();page='chat';chatState=progress.chat?.version===16?progress.chat:newChat();renderChat()}
-function chatTargets(g){return [sentences[chatTasks[g].sentenceIndex]]}
+function startChat(){checkpoint();page='chat';chatState=progress.chat?.version===17?progress.chat:newChat();renderChat()}
+function chatTargets(g){const task=chatTasks[g],s=sentences[task.sentenceIndex];return [{...s,en:task.en||s.en,zh:task.zh||s.zh}]}
 function chatFeedback(f){return `<section class="dialog-feedback grammar-only"><div class="grammar-scoreline"><span>语法准确性</span><b>${f.g??'—'}${f.g===null?'':'<small> / 100</small>'}</b></div><p>${esc(f.grammar)}</p><details class="dialog-analysis"><summary>参考表达</summary>${chatTargets(f.group).map(s=>`<p class="english">${esc(s.en).replace(esc(s.core),`<span class="green">${esc(s.core)}</span>`)}</p>`).join('')}</details></section>`}
 function renderChatMessage(m,i){
  if(m.role==='feedback')return chatFeedback(m);
@@ -270,7 +270,7 @@ function chatFullHint(){if(chatState.hintLevel<1)return;keepChatDraft();chatStat
 function scoreChat(text,group){
  const n=normalize(text),s=chatTargets(group)[0];
  const example=typeof demoAnswers!=='undefined'?demoAnswers[s.id]?.find(x=>normalize(x.text)===n):null;
- const known=sentences.some(x=>[x.en,...x.transfer.map(t=>t[1]),...x.extra.map(t=>t[1])].some(t=>normalize(t)===n));
+ const known=n===normalize(s.en)||sentences.some(x=>[x.en,...x.transfer.map(t=>t[1]),...x.extra.map(t=>t[1])].some(t=>normalize(t)===n));
  return {role:'feedback',answer:text,group,g:example?example.g:known?100:null,
  grammar:example?example.grammar:known?'句子结构和搭配正确。':'当前 demo 暂无法可靠判断这句的语法。'};
 }
@@ -281,7 +281,7 @@ function chatClosing(text){
  const match=normalize(text).match(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/g);
  const followUp=/\b(circle back|check|talk|meet|follow up|catch up)\b/i.test(text);
  const negative=/\b(not|can't|cannot|won't)\b/i.test(text);
- if(followUp&&!negative&&match?.length===1){const [en,zh]=days[match[0]];return {text:`${en} works. Let’s check our progress then. Thanks, everyone.`,translation:`${zh}可以。到时我们再一起看看进展。谢谢大家。`}}
+ if(followUp&&!negative&&match?.length===1){if(match[0]==='thursday')return {text:'Sounds good. We’ll confirm the deadline then.',translation:'好。到时再确定截止日期。'};const [en,zh]=days[match[0]];return {text:`${en} works. We’ll confirm the deadline then.`,translation:`${zh}可以。到时再确定截止日期。`}}
  return {text:'Thanks. We still need to agree on a time to follow up.',translation:'谢谢。我们还需要确定下次跟进的时间。'};
 }
 function sendChat(){
@@ -289,7 +289,7 @@ function sendChat(){
  const g=c.group,f=scoreChat(text,g);c.messages.push({role:'user',text},{...f});c.checks[g]=true;
  c.draft='';c.hintLevel=0;c.visibleCount=c.messages.length+1;
  if(g<chatTasks.length-1){c.group++;c.messages.push(...chatLines(chatPrompts[c.group],chatTranslations[c.group],chatSpeakers[c.group]))}
- else {const closing=chatClosing(text);c.messages.push(...chatLines(closing.text,closing.translation));c.done=true}
+ else {const closing=chatClosing(text);c.messages.push(...chatLines(closing.text,closing.translation,'老板'));c.done=true}
  renderChat();
 }
 function leaveChat(){if(chatRevealTimer)clearTimeout(chatRevealTimer);chatRevealTimer=null;chatState.draft=$('#chatAnswer')?.value||'';progress.chat=chatState;save();page='other';home()}
