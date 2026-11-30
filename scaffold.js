@@ -12,28 +12,36 @@ shell=function(...args){clearAttemptSupport();stopGoalAudio();scaffoldShell(...a
 function attemptHasStarted(){return !!($('#answer')?.value.trim())||!!attemptSupport?.started}
 function markAttemptStarted(){if(!attemptSupport)return;attemptSupport.started=true;if(attemptSupport.timer)clearTimeout(attemptSupport.timer);attemptSupport.timer=null}
 function supportQuestion(){
- const s=sentences[activeSentence],q=phase===0?null:current();
+ const s=sentences[activeSentence],q=phase===0||phase===1?null:current();
  let chunks=attemptChunks[activeSentence];
  if(q&&q.id.startsWith('transfer_'))chunks=transferChunks[activeSentence][Number(q.id.split('_')[1])];
- return {zh:q?q.prompt:s.zh,en:q?q.solution:s.en,chunks,initial:!q};
+ return {zh:q?q.prompt:s.zh,en:q?q.solution:s.en,chunks,initial:phase===0,extra:!!q&&isExtraQuestion(q)};
 }
 function chunkSentence(zh,chunks){
  let rest=zh,out='';
  chunks.forEach(([cn],i)=>{const at=rest.indexOf(cn);if(at<0)return;const before=rest.slice(0,at);rest=rest.slice(at+cn.length);const punctuation=rest.match(/^[，。？！、：]/)?.[0]||'';rest=rest.slice(punctuation.length);out+=esc(before)+`<span role="button" tabindex="0" class="zh-chunk" id="zhChunk${i}" onclick="lookupAttemptChunk(${i},event)" onkeydown="activateAttemptChunk(${i},event)" aria-expanded="false" aria-controls="chunkTranslation">${esc(cn+punctuation)}</span>`});
  return out+esc(rest);
 }
-function renderSupportedQuestion(){
- const q=supportQuestion(),s=sentences[activeSentence];
- layout(`${!q.initial&&isExtraQuestion(current())?'<span class="extra-pill">加练题</span>':''}<div class="scene attempt-scene"><p>${q.initial?esc(s.context)+'尝试用英语说出：':'尝试用英语说出：'}</p><div class="attempt-question-row"><div class="attempt-sentence" id="attemptSentence">${chunkSentence(q.zh,q.chunks)}<button class="whole-entry" id="wholeEntry" onclick="showWholeAttempt()" aria-expanded="false" aria-controls="wholeTranslation">${bulbIcon}<span>看整句</span></button></div><button class="guide-replay" onclick="replayChunkGuide()" aria-label="重看查词引导" title="重看查词引导"><span aria-hidden="true">ⓘ</span></button><div class="chunk-translation" id="chunkTranslation" role="status" hidden></div></div></div><div class="whole-support" id="wholeSupport"><div id="wholeTranslation" class="whole-translation" hidden><p lang="en">${esc(q.en)}<button class="audio-icon" onclick="speak(attemptSupport.question.en)" aria-label="朗读整句">${speakerIcon}</button></p><div class="whole-tools"><button class="collapse-icon" onclick="hideWholeAttempt()" aria-label="收起翻译，再试一次" title="收起翻译"><span aria-hidden="true">▴</span></button></div><span id="audioNote" class="small" role="status"></span></div></div>${input()}<div id="feedback"></div><div class="actions" id="actions"><button class="primary" id="continue" onclick="${q.initial?'submitFirst()':'check()'}">继续</button></div>${q.initial?samples(true):''}`);
- attemptSupport={root:$('#attemptSentence'),timer:null,looked:false,started:false,open:-1,question:q};
- if(!progress.chunkGuideSeen)guideFrame=requestAnimationFrame(showChunkGuide);
+function learningStem(q=supportQuestion()){
+ const s=sentences[activeSentence];
+ return `<div class="learning-stem" id="reviewPrompt"><div class="stem-context">${q.extra?'<span class="extra-pill">加练题</span>':esc(s.context)}</div><div class="attempt-question-row"><div class="attempt-sentence" id="attemptSentence">${chunkSentence(q.zh,q.chunks)}<button class="whole-entry" id="wholeEntry" onclick="showWholeAttempt()" aria-expanded="false" aria-controls="wholeTranslation">${bulbIcon}<span>看整句</span></button></div><div class="chunk-translation" id="chunkTranslation" role="status" hidden></div></div><div class="whole-support" id="wholeSupport"><div id="wholeTranslation" class="whole-translation" hidden><p lang="en">${esc(q.en)}<button class="audio-icon" onclick="speak(attemptSupport.question.en)" aria-label="朗读整句">${speakerIcon}</button></p><div class="whole-tools"><button class="collapse-icon" onclick="hideWholeAttempt()" aria-label="收起翻译"><span aria-hidden="true">▴</span></button></div><span id="audioNote" role="status"></span></div></div></div>`;
 }
+function initLearningSupport(guide=false){
+ attemptSupport={root:$('#attemptSentence'),timer:null,looked:false,started:false,open:-1,question:supportQuestion()};
+ if(guide&&!progress.chunkGuideSeen)guideFrame=requestAnimationFrame(showChunkGuide);
+}
+function renderSupportedQuestion(){
+ const q=supportQuestion();
+ layout(`${learningStem(q)}<section class="answer-area">${input('待回答',q.initial?'尝试用英语说出：':'请翻译：')}<div id="feedback" role="status"></div></section><div class="actions" id="actions"><button class="primary" id="continue" onclick="${q.initial?'submitFirst()':'check()'}">继续</button></div>${q.initial?samples(true):''}`);
+ initLearningSupport(true);
+}
+
 renderStart=renderSupportedQuestion;
 const scaffoldTask=renderTask;
 renderTask=function(){const q=current();if(q?.mode==='text'&&(q.id==='recall'||q.id.startsWith('transfer_')))renderSupportedQuestion();else scaffoldTask();checkpoint()};
 function activateAttemptChunk(i,event){if(event.key==='Enter'||event.key===' '){event.preventDefault();lookupAttemptChunk(i,event)}}
 function lookupAttemptChunk(i,event){
- const a=attemptSupport;if(!a||page!=='learning'||pending)return;
+ const a=attemptSupport;if(!a||page!=='learning')return;
  const bubble=$('#chunkTranslation');
  document.querySelectorAll('.zh-chunk').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-expanded','false')});
  if(a.open===i){a.open=-1;bubble.hidden=true;return}
@@ -44,7 +52,7 @@ function lookupAttemptChunk(i,event){
  a.looked=true;checkpoint();
 }
 function showWholeAttempt(){
- if(!attemptSupport||pending)return;
+ if(!attemptSupport)return;
  if(!$('#wholeTranslation').hidden)return hideWholeAttempt();
  $('#wholeTranslation').hidden=false;$('#wholeEntry').setAttribute('aria-expanded','true');$('#chunkTranslation').hidden=true;
  document.querySelectorAll('.zh-chunk').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-expanded','false')});
@@ -52,7 +60,7 @@ function showWholeAttempt(){
 }
 function hideWholeAttempt(){
  if('speechSynthesis' in window)speechSynthesis.cancel();
- $('#wholeTranslation').hidden=true;$('#wholeEntry').hidden=false;$('#wholeEntry').setAttribute('aria-expanded','false');$('#answer').focus();checkpoint();
+ $('#wholeTranslation').hidden=true;$('#wholeEntry').hidden=false;$('#wholeEntry').setAttribute('aria-expanded','false');$('#answer')?.focus();checkpoint();
 }
 document.addEventListener('input',e=>{if(e.target.id==='answer'&&e.target.value.trim())markAttemptStarted()});
 document.addEventListener('compositionstart',e=>{if(e.target.id==='answer')markAttemptStarted()});
@@ -63,6 +71,8 @@ function restoreAttemptSupport(){
  const answer=$('#answer')?.value||'';phase===0?renderStart():renderTask();$('#answer').value=answer;if(answer.trim())markAttemptStarted();checkpoint();
  }
 }
+const restoreQuestionSupport=restoreAttemptSupport;
+restoreAttemptSupport=function(){restoreQuestionSupport();if(page==='learning'&&phase===1)initLearningSupport()};
 const scaffoldResume=resumeLesson,scaffoldBack=goBack;
 resumeLesson=function(){clearAttemptSupport();scaffoldResume();restoreAttemptSupport()};goBack=function(){clearAttemptSupport();scaffoldBack();restoreAttemptSupport()};
 addEventListener('pagehide',()=>{clearAttemptSupport();stopGoalAudio()});
