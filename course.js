@@ -49,10 +49,10 @@ const lessonGoals=[
  {context:'解决这些问题需要更多时间。会议快结束了，你需要确认新的截止日期，并约定跟进时间。',goal:'确认新的截止日期，并约定回头讨论交付进展。',summary:'确认延期，约定后续讨论',parts:['确认截止日期推迟到下周五','约定周四回头讨论交付进展'],intro:'解决用户问题需要更多时间。会议快结束了，你需要确认新的截止日期，并约定下次跟进的时间。学完这课，你会掌握这个场景中的两个常见表达～',expressions:['推迟截止日期','再回头讨论……']}
 ];
 const missionContext=lessonGoals.map(lesson=>lesson.context);
-const goalRecordings=['assets/audio/unit1-lesson1-intro.mp3','assets/audio/unit1-lesson2-intro.mp3','assets/audio/unit1-lesson3-intro.mp3','assets/audio/unit1-lesson4-intro.mp3'];
+const goalRecordings=['assets/audio/unit1-lesson1-intro-v9.mp3','assets/audio/unit1-lesson2-intro-v9.mp3','assets/audio/unit1-lesson3-intro-v9.mp3','assets/audio/unit1-lesson4-intro-v9.mp3'];
 let currentGoalText='',goalLesson=0,goalAudio=null,resumeFromGoal=false;
 function stopGoalAudio(){if('speechSynthesis' in window)speechSynthesis.cancel();if(goalAudio){const audio=goalAudio;goalAudio=null;audio.onended=null;audio.onerror=null;audio.pause();audio.currentTime=0}const button=$('.goal-speaker');if(button){button.classList.remove('playing');button.setAttribute('aria-pressed','false')}const note=$('#goalAudioStatus');if(note)note.textContent=''}
-const practiceBackgrounds=['周一早会上，老板请你汇报产品开发进度。客户刚提出一个新功能，你们需要讨论交付时间……','你把方案初稿发给同事，准备听听对方的反馈……','客户即将首次来访，你正在和同事确认接待安排……'];
+const practiceBackgrounds=['周一早会上，老板请你汇报开发进度。加上新功能后，你们需要讨论新的交付时间……','你把方案初稿发给同事，准备听听对方的反馈……','客户即将首次来访，你正在和同事确认接待安排……'];
 function lessonIntro(u,l,resuming=false){
  resumeFromGoal=resuming;checkpoint();const unit=units[u];
  if(u!==0){shell(l===3?'实战口语':unit.name,`${l===3?`<p class="practice-intro-copy">${practiceBackgrounds[u]}</p>`:`<h2 class="intro-title">${unit.lessons[l]}</h2>`}<div class="box">本单元已排好课程，语料暂未开放。</div>`,`<div class="actions"><button class="primary" onclick="home()">继续</button></div>`);return}
@@ -66,7 +66,7 @@ function lessonIntro(u,l,resuming=false){
 function continueGoal(l){stopGoalAudio();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('goal-view');l===3?startChat():resumeFromGoal?(resumeFromGoal=false,startSentence()):startLesson(l)}
 function readGoal(button){
  if(!button)return;
- if(goalLesson<=3)return readLearningGoal(button);
+
  const note=$('#goalAudioStatus');
  if(goalAudio&&!goalAudio.paused){goalAudio.pause();button.classList.remove('playing');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','继续播放情景引入');return}
  if('speechSynthesis' in window)speechSynthesis.cancel();
@@ -76,10 +76,10 @@ function readGoal(button){
  audio.onended=()=>{if(goalAudio===audio){stopGoalAudio();button.setAttribute('aria-label','重新播放情景引入')}};audio.onerror=fail;
  audio.play().catch(fail);
 }
-function snapshot(){return {flowVersion:17,reviewMode,readyVersion:2,activeSentence,activeLesson,learningMode,phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory,html:$('#app').innerHTML,steps:$('#steps').innerHTML,answer:$('#answer')?.value}}
+function snapshot(){return {flowVersion:18,reviewMode,readyVersion:2,activeSentence,activeLesson,learningMode,phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory,html:$('#app').innerHTML,steps:$('#steps').innerHTML,answer:$('#answer')?.value}}
 function checkpoint(){if(page==='learning'){progress.resume=snapshot();save()}if(page==='chat'){progress.chat=chatState;save()}}
 function refreshScenePrompt(){if($('#app').innerHTML.includes('class="lesson-bridge"')){sentenceBridge();return}document.querySelectorAll('.lesson-bridge>h2,.lesson-bridge>.goal-copy').forEach(el=>el.remove());if(phase===2){document.querySelectorAll('.inline-hint,#hint').forEach(el=>el.remove());}document.querySelectorAll('.goal-audio').forEach(b=>b.remove());const hint=$('#hint');if(hint&&hint.textContent.trim()){const s=sentences[activeSentence],q=current();hint.innerHTML=phase===0?translationHint(s.zh,s.en):q?translationHint(q.prompt,q.mode==='gap'||q.mode==='order'?s.en:q.solution):hint.innerHTML;}if(phase===0){const p=$('.scene p');if(p)p.textContent=sentences[activeSentence].context+'尝试用英语说出：'}}
-function resumeLesson(){const r=progress.resume;if(!r)return home();if(r.flowVersion!==17){activeLesson=r.activeLesson;activeSentence=r.activeSentence;learningMode=r.learningMode;return startSentence()}activeSentence=r.activeSentence;activeLesson=r.activeLesson;learningMode=r.learningMode;reviewMode=r.reviewMode||'analysis';configure();({phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory}=r);page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(learningMode==='original'?'口头翻译':units[0].lessons[activeLesson],learningMode==='original'?'leaveOriginal()':'leaveLearning()');$('#app').innerHTML=r.html;$('#steps').innerHTML=stageNav();if($('#answer'))$('#answer').value=r.answer||'';refreshScenePrompt();if(activeSentence===1&&r.readyVersion!==2){navHistory=[];results=[];if(phase===0){renderStart();$('#answer').value=r.answer||''}else if(phase===1)renderReview();else if(phase<4){queue=tasks.map(t=>({...t}));index=Math.min(index,queue.length-1);loadTask()}else renderLessonReview(false);checkpoint();}}
+function resumeLesson(){const r=progress.resume;if(!r)return home();if(r.flowVersion!==18){activeLesson=r.activeLesson;activeSentence=r.activeSentence;learningMode=r.learningMode;return startSentence()}activeSentence=r.activeSentence;activeLesson=r.activeLesson;learningMode=r.learningMode;reviewMode=r.reviewMode||'analysis';configure();({phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory}=r);page='learning';document.body.classList.remove('goal-view');document.body.classList.add('in-lesson');setHeader(learningMode==='original'?'口头翻译':units[0].lessons[activeLesson],learningMode==='original'?'leaveOriginal()':'leaveLearning()');$('#app').innerHTML=r.html;$('#steps').innerHTML=stageNav();if($('#answer'))$('#answer').value=r.answer||'';refreshScenePrompt();if(activeSentence===1&&r.readyVersion!==2){navHistory=[];results=[];if(phase===0){renderStart();$('#answer').value=r.answer||''}else if(phase===1)renderReview();else if(phase<4){queue=tasks.map(t=>({...t}));index=Math.min(index,queue.length-1);loadTask()}else renderLessonReview(false);checkpoint();}}
 function leaveLearning(){checkpoint();page='other';home()}
 function startLesson(l){progress.questionDrafts=progress.questionDrafts||{};for(const key of Object.keys(progress.questionDrafts))if([l*2,l*2+1].includes(Number(key.split(':')[0])))delete progress.questionDrafts[key];progress.lessonAnswers=progress.lessonAnswers||{};progress.lessonAnswers[l]=[];delete sentenceViews[l*2];delete sentenceViews[l*2+1];activeLesson=l;activeSentence=l*2;learningMode='lesson';startSentence()}
 function configure(){const s=sentences[activeSentence];target=s.en;dictionary=s.chunks.map((word,i)=>({word,meaning:s.words[i]}));tasks=[{id:'recall',mode:'text',stage:3,skill:'原句表达',title:'',translate:true,prompt:s.zh,solution:s.en,hint:s.core},...s.transfer.map((t,i)=>({id:'transfer_'+i,mode:'text',stage:3,skill:'新句运用',title:'',translate:true,prompt:t[0],solution:t[1],hint:s.core}))];}
@@ -117,9 +117,10 @@ function scoreCards(d){
  const reason=(prefix,fallback)=>d.notes.find(n=>n.startsWith(prefix))?.slice(prefix.length)||fallback;
  return `<div class="scoregrid">${[['语法正确性',d.g,reason('语法：',d.g===null?'暂无法评测':'句子结构与主谓搭配正确。')],['语义贴合度',d.m,reason('语义：',d.m===null?'暂无法评测':'完整传达了题目中的意思。')]].map(([label,n,why])=>`<div class="score"><div class="scoreline"><span>${label}</span><strong>${n??'—'}</strong></div><p>${esc(why)}</p></div>`).join('')}</div>`;
 }
+function answerReviewBody(s,d,english=s.en){return `<div class="english review-target">${esc(english).replace(esc(s.core),`<span class="green">${esc(s.core)}</span>`)}<button class="audio-icon" aria-label="朗读目标表达" onclick="speak(supportQuestion().en)">${speakerIcon}</button></div><div class="explain-panel">${coreExplanation(s)}</div><details class="answer-analysis" ${d.g===100&&d.m===100?'':'open'}><summary>你的回答 <span>语法 ${d.g??'—'} · 语义 ${d.m??'—'}</span></summary><p class="answer-original">${d.html}</p>${scoreCards(d)}</details>`}
 renderReview=function(nextAction="begin()"){
  reviewMode='analysis';const s=sentences[activeSentence],d=first?diagnose(first):{html:'尚未作答',g:null,m:null,notes:[]},practice=learningMode==='lesson';
- layout(`${learningStem()}<div id="reviewLower"><div class="english review-target">${esc(s.en).replace(esc(s.core),`<span class="green">${esc(s.core)}</span>`)}<button class="audio-icon" aria-label="朗读目标表达" onclick="speak(target)">${speakerIcon}</button></div><div class="explain-panel">${coreExplanation(s)}</div><details class="answer-analysis" ${d.g===100&&d.m===100?'':'open'}><summary>你的回答 <span>语法 ${d.g??'—'} · 语义 ${d.m??'—'}</span></summary><p class="answer-original">${d.html}</p>${scoreCards(d)}</details></div><div class="actions"><button class="primary" id="continue" onclick="${practice?'beginReviewSpeaking()':nextAction}">继续</button></div>`);initLearningSupport();entry(s);save();checkpoint();
+ layout(`${learningStem()}<div id="reviewLower">${answerReviewBody(s,d)}</div><div class="actions"><button class="primary" id="continue" onclick="${practice?'beginReviewSpeaking()':nextAction}">继续</button></div>`);initLearningSupport();entry(s);save();checkpoint();
 };
 function beginReviewSpeaking(){
  if(learningMode!=='lesson')return;
@@ -141,7 +142,7 @@ function submitReviewPractice(){
  const text=$('#answer')?.value.trim();if(!text)return feedback('请先作答。');
  stopRecord();const d=diagnose(text),e=entry(sentences[activeSentence]);
  storeQuestionDraft('repeat',text);e.lastReview={answer:text,grammar:d.g,semantic:d.m,notes:d.notes};e.last=Date.now();markLessonAnswer('repeat');save();
- $('#feedback').innerHTML=scoreCards(d);$('#feedback').scrollIntoView({block:'nearest'});$('#continue').setAttribute('onclick','begin()');checkpoint();
+ reviewMode='scored';layout(`${learningStem()}<div id="reviewLower">${answerReviewBody(sentences[activeSentence],d)}</div><div class="actions"><button class="primary" id="continue" onclick="begin()">继续</button></div>`);initLearningSupport();checkpoint();
 }
 begin=function(){remember();queue=tasks.filter(t=>t.id!=='recall').map(t=>({...t}));index=0;results=[];retryKeys=new Set();loadTask()};
 renderTask=function(){const q=current(),s=sentences[activeSentence],isWords=q.mode==='gap'||q.mode==='order';let content='';if(isWords){const slots=q.correct.map((_,i)=>`<span class="word-slot" id="slot${i}" aria-label="第 ${i+1} 个词"></span>`).join('');if(q.mode==='gap'){const parts=s.en.split(s.core);content=`<div class="gapline">${esc(parts[0])}<span class="inline-slots">${slots}</span>${esc(parts[1]||'')}</div>`}else content=`<div class="answertray" id="tray">${slots}</div>`;content+=`<div class="tilebank">${q.tiles.map((t,i)=>`<button class="tile" id="tile${i}" onclick="pick(${i})">${esc(t)}</button>`).join('')}</div>`}else content=input();const prompt=q.mode==='gap'?esc(s.zh).replace(esc(s.focus),`<span class="translation-focus">${esc(s.focus)}</span>`):esc(q.prompt);layout(`${isExtraQuestion(q)?'<span class="extra-pill">加练题</span>':''}${q.title?`<h2>${q.title}</h2>`:''}<div class="scene">${q.translate?'<p class="small">尝试用英语说出</p>':''}<strong>${prompt}</strong></div>${content}${isWords?'':'<button class="link inline-hint" onclick="taskHint()">查看提示</button><div id="hint"></div>'}<div id="feedback"></div><div class="actions" id="actions"><button class="primary" id="continue" onclick="check()" ${isWords?'disabled':''}>继续</button></div>`);checkpoint()};
@@ -158,7 +159,8 @@ function scoreExtraQuestion(){
  const minorError=!exact&&corrected===normalize(q.solution);
  const g=exact||known?100:minorError?80:null,m=exact||minorError?100:null;
  storeQuestionDraft(q.id,text);pending={id:q.id,skill:q.skill,stage:q.stage,text,status:exact?'complete':'reviewed',grammar:g,semantic:m};markLessonAnswer(q.id);
- layout(`${learningStem()}<div class="compare"><label>你的回答</label><p>${esc(text)}</p></div><div class="scoregrid">${[['语法正确性',g,g===100?'句子结构与语法正确。':g===80?'意思已表达清楚，请核对参考表达中的动词或介词搭配。':'演示暂无法准确判断这句的语法，请对照参考表达。'],['语义贴合度',m,m===100?'完整传达了题目中的意思。':'演示暂无法准确判断语义贴合度，请对照参考表达。']].map(([label,n,reason])=>`<div class="score"><div class="scoreline"><span>${label}</span><strong>${n??'—'}${n===null?'':'<small> / 100</small>'}</strong></div><p>${reason}</p></div>`).join('')}</div><div class="explain-panel"><span class="small">参考表达</span><p class="english">${esc(q.solution)}<button class="audio-icon" aria-label="朗读参考表达" onclick="speak(current().solution)">${speakerIcon}</button></p></div><div class="actions"><button class="primary" onclick="advance()">继续</button></div>`);initLearningSupport();checkpoint();
+ const d={html:esc(text),g,m,notes:[`语法：${g===100?'句子结构与语法正确。':g===80?'请核对参考表达中的动词或介词搭配。':'暂无法准确判断，请对照参考表达。'}`,`语义：${m===100?'完整传达了题目中的意思。':'暂无法准确判断，请对照参考表达。'}`]};
+ layout(`${learningStem()}<div id="reviewLower">${answerReviewBody(sentences[activeSentence],d,q.solution)}</div><div class="actions"><button class="primary" onclick="advance()">继续</button></div>`);initLearningSupport();checkpoint();
 }
 check=function(){if(learningMode==='original')return scoreOriginalReview();if(isExtraQuestion(current()))return scoreExtraQuestion();originalCheck();checkpoint()};pick=function(i){originalPick(i);checkpoint()};
 remember=function(){originalRemember();navHistory[navHistory.length-1].activeSentence=activeSentence};
@@ -172,7 +174,7 @@ goBack=function(){
  if(phase===1&&reviewMode==='speaking')storeQuestionDraft('repeat',$('#answer')?.value||'');
  if(phase===3&&current()&&!pending)storeQuestionDraft(current().id,$('#answer')?.value||'');
  navHistory=[];page='learning';
- if(phase===1){pending=null;if(reviewMode==='speaking'){renderReview();checkpoint();return}phase=0;renderStart();$('#answer').value=getQuestionDraft('attempt')||first||'';checkpoint();return}
+ if(phase===1){pending=null;if(reviewMode==='scored'){renderReview();beginReviewSpeaking();return}if(reviewMode==='speaking'){renderReview();checkpoint();return}phase=0;renderStart();$('#answer').value=getQuestionDraft('attempt')||first||'';checkpoint();return}
  if(phase===3&&pending){pending=null;loadTask();$('#answer').value=getQuestionDraft(current().id);checkpoint();return}
  if(phase===4){activeSentence=activeLesson*2+1;return openPreviousExtra(sentences[activeSentence].transfer.length-1)}
  if(phase===3&&index>=queue.length&&queue.length)return openPreviousExtra(sentences[activeSentence].transfer.length-1);
