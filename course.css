@@ -154,3 +154,5 @@ body.in-lesson,body.in-lesson header,body.in-lesson .card,body.in-lesson .lesson
 .in-lesson .lesson-complete-title{font-size:28px;line-height:1.4;font-weight:700;text-align:center;margin:16px 0 28px}
 
 .core-meaning>p{margin:8px 0 0;font-size:14px;line-height:1.75}
+
+.core-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none}.core-disclosure>summary::-webkit-details-marker{display:none}.core-disclosure>summary svg{flex-shrink:0;color:#7b8593}.core-disclosure[open]>summary svg{transform:rotate(180deg)}.core-disclosure.explain-panel{padding-top:8px;padding-bottom:8px}.core-disclosure[open]{padding-bottom:18px}
