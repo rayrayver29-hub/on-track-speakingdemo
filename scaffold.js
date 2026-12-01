@@ -65,7 +65,7 @@ function hideWholeAttempt(){
 document.addEventListener('input',e=>{if(e.target.id==='answer'&&e.target.value.trim())markAttemptStarted()});
 document.addEventListener('compositionstart',e=>{if(e.target.id==='answer')markAttemptStarted()});
 const scaffoldRecord=record,scaffoldExample=fillExample;
-record=function(){markAttemptStarted();if(phase===1&&learningMode==='lesson'){$('#answer').value=target;checkpoint();return}scaffoldRecord()};fillExample=function(n){markAttemptStarted();scaffoldExample(n)};
+record=function(){markAttemptStarted();if(phase===1&&learningMode==='lesson'){$('#answer').value=sentences[activeSentence].core;checkpoint();return}scaffoldRecord()};fillExample=function(n){markAttemptStarted();scaffoldExample(n)};
 function restoreAttemptSupport(){
  if(page==='learning'&&(phase===0||(phase===3&&current()&&!pending&&index<queue.length))){
  const answer=$('#answer')?.value||'';phase===0?renderStart():renderTask();$('#answer').value=answer;if(answer.trim())markAttemptStarted();checkpoint();
