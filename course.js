@@ -59,11 +59,22 @@ function lessonIntro(u,l,resuming=false){
  const practiceBackground=practiceBackgrounds[u];
  goalLesson=l;currentGoalText=l===3?practiceBackground:lessonGoals[l].intro?lessonGoals[l].intro+lessonGoals[l].expressions.join('。')+'。':missionContext[l]+'这个场景中，常会用到这两种表达：'+lessonGoals[l].parts.join('。')+'。先来尝试说说看吧！';
  const context=l===3?practiceBackground:(lessonGoals[l].intro||missionContext[l]);
- shell(l===3?'实战口语':unit.lessons[l],`<div class="goal-background" aria-hidden="true"></div><div class="goal-content"><div class="goal-board"><img class="goal-wolf" src="assets/goal/wolf-lite.webp" width="160" height="276" fetchpriority="high" decoding="async" alt="白狼教练"><div class="paper-face"><div class="goal-badge"><b>${l===3?'实战口语':'口语目标'}</b></div><div class="goal-text">${l===3?`<p class="practice-intro-copy">${esc(practiceBackground)}</p>`:`<p class="goal-expression-heading">掌握以下表达：</p><div class="goal-task-list">${(lessonGoals[l].expressions||lessonGoals[l].parts).map(t=>`<div><b>${esc(t)}</b></div>`).join('')}</div>`}</div></div></div></div>`,`<div class="actions"><button class="primary" onclick="continueGoal(${l})">继续</button></div>`);
+ shell(l===3?'实战口语':unit.lessons[l],`<div class="goal-background" aria-hidden="true"></div><div class="goal-content"><div class="goal-board"><img class="goal-wolf" src="assets/goal/wolf-lite.webp" width="160" height="276" fetchpriority="high" decoding="async" alt="白狼教练"><div class="paper-face"><div class="goal-badge"><b>${l===3?'实战口语':'口语目标'}</b></div><div class="goal-text">${l===3?`<p class="practice-intro-copy">${esc(practiceBackground)}</p><button class="goal-speaker" aria-label="播放情景引入" aria-pressed="false" onclick="readGoal(this)"><img src="assets/goal/speaker.svg" alt=""></button><span id="goalAudioStatus" role="status"></span>`:`<p class="goal-expression-heading">掌握以下表达：</p><div class="goal-task-list">${(lessonGoals[l].expressions||lessonGoals[l].parts).map(t=>`<div><b>${esc(t)}</b></div>`).join('')}</div>`}</div></div></div></div>`,`<div class="actions"><button class="primary" onclick="continueGoal(${l})">继续</button></div>`);
  document.body.classList.add('goal-view');
+ if(l===3)readGoal($('.goal-speaker'));
 
 }
 function continueGoal(l){stopGoalAudio();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('goal-view');l===3?startChat():resumeFromGoal?(resumeFromGoal=false,startSentence()):startLesson(l)}
+
+function readGoal(button){
+ if(!button||goalLesson!==3)return;
+ const note=$('#goalAudioStatus');
+ if(goalAudio&&!goalAudio.paused){goalAudio.pause();button.classList.remove('playing');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','继续播放情景引入');return}
+ const audio=goalAudio||new Audio('assets/audio/unit1-lesson4-intro-v9.mp3');goalAudio=audio;
+ if(note)note.textContent='';button.classList.add('playing');button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','暂停情景引入');
+ const fail=error=>{if(goalAudio!==audio||error?.name==='AbortError')return;button.classList.remove('playing');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','播放情景引入');if(error?.name==='NotAllowedError')return;stopGoalAudio();if(note)note.textContent='未能播放，请再试一次'};
+ audio.onended=()=>{if(goalAudio===audio){stopGoalAudio();button.setAttribute('aria-label','重新播放情景引入')}};audio.onerror=fail;audio.play().catch(fail);
+}
 
 function snapshot(){return {flowVersion:24,reviewMode,readyVersion:2,activeSentence,activeLesson,learningMode,phase,index,first,firstHint,hints,errors,selected,picked,results,queue,pending,navHistory,html:$('#app').innerHTML,steps:$('#steps').innerHTML,answer:$('#answer')?.value}}
 function checkpoint(){if(page==='learning'){progress.resume=snapshot();save()}if(page==='chat'){progress.chat=chatState;save()}}
