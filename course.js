@@ -253,7 +253,7 @@ function renderChatMessage(m,i){
 }
 function chatSupport(){
  const c=chatState,s=chatTargets(c.group)[0];
- return `<div class="chat-support"><div class="chat-hint-controls"><button class="expression-toggle ${c.hintLevel===1?'active':''}" onclick="chatHint()" aria-expanded="${c.hintLevel>0}" aria-controls="chatHintContent">${bulbIcon}<span>表达提示</span></button>${c.hintLevel>0?`<button class="expression-toggle ${c.hintLevel===2?'active':''}" onclick="chatFullHint()" aria-expanded="${c.hintLevel===2}" aria-controls="chatHintContent">${bulbIcon}<span>整句提示</span></button>`:''}</div>${c.hintLevel>0?`<div id="chatHintContent" aria-live="polite">${c.hintLevel===1?`<div class="chat-core-hint"><span class="core-chip" lang="en">${esc(s.core)}</span></div>`:`<div class="chat-full-hint"><p lang="en">${esc(s.en)}<button class="audio-icon" aria-label="朗读参考表达" onclick="speak(chatTargets(chatState.group)[0].en)">${speakerIcon}</button></p><p lang="zh-CN">${esc(s.zh)}</p></div>`}</div>`:''}</div>`;
+ return `<div class="chat-support"><div class="chat-hint-controls"><button class="expression-toggle ${c.hintLevel===1?'active':''}" onclick="chatHint()" aria-expanded="${c.hintLevel===1}" aria-controls="chatHintContent">${bulbIcon}<span>表达提示</span></button><button class="expression-toggle ${c.hintLevel===2?'active':''}" onclick="chatFullHint()" aria-expanded="${c.hintLevel===2}" aria-controls="chatHintContent">${bulbIcon}<span>整句提示</span></button></div>${c.hintLevel>0?`<div id="chatHintContent" aria-live="polite">${c.hintLevel===1?`<div class="chat-core-hint"><span class="core-chip" lang="en">${esc(s.core)}</span></div>`:`<div class="chat-full-hint"><p lang="en">${esc(s.en)}<button class="audio-icon" aria-label="朗读参考表达" onclick="speak(chatTargets(chatState.group)[0].en)">${speakerIcon}</button></p><p lang="zh-CN">${esc(s.zh)}</p></div>`}</div>`:''}</div>`;
 }
 function pendingChatReply(){
  const c=chatState;
@@ -268,7 +268,7 @@ function keepChatDraft(){if($('#chatAnswer'))chatState.draft=$('#chatAnswer').va
 function toggleChatTranslation(i){const m=chatState.messages[i];if(m?.role!=='ai')return;keepChatDraft();m.translated=!m.translated;renderChat(true)}
 function chatMic(){if(chatState.done||chatWaiting()||chatState.inputMode==='keyboard')return;chatState.draft=chatTargets(chatState.group).map(s=>s.en).join(' ');$('#chatAnswer').value=chatState.draft;save()}
 function chatHint(){keepChatDraft();chatState.hintLevel=chatState.hintLevel===1?0:1;renderChat()}
-function chatFullHint(){if(chatState.hintLevel<1)return;keepChatDraft();chatState.hintLevel=chatState.hintLevel===2?1:2;renderChat()}
+function chatFullHint(){keepChatDraft();chatState.hintLevel=chatState.hintLevel===2?0:2;renderChat()}
 function scoreChat(text,group){
  const n=normalize(text),s=chatTargets(group)[0];
  const example=typeof demoAnswers!=='undefined'?demoAnswers[s.id]?.find(x=>normalize(x.text)===n):null;

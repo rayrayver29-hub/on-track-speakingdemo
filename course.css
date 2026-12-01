@@ -168,3 +168,5 @@ body.in-lesson,body.in-lesson header,body.in-lesson .card,body.in-lesson .lesson
 .goal-text>p.goal-expression-heading{font-family:inherit;font-size:14px;font-weight:400;line-height:1.8;color:#65758d;text-align:center;margin:4px 0 16px}
 
 .goal-view .paper-face{align-content:start;align-items:start;padding-top:74px}
+
+.chat-composer .voice-controls{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:12px;width:100%}.chat-composer .voice-controls>.mic{grid-column:2;grid-row:1;justify-self:center}.chat-composer .input-mode-toggle{grid-column:1;grid-row:1;justify-self:start}.chat-composer .send-message{grid-column:3;grid-row:1;justify-self:end}
